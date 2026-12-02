@@ -1,0 +1,15 @@
+// offline cache for the VGA game pack. Bump VERSION whenever any file changes.
+const VERSION='vga-pack-v1';
+const FILES=["./","index.html","sandline.html","wallbreaker.html","scarab.html","snake.html","invaders.html","shared/retro.css","shared/retro.js","manifest.webmanifest","icons/icon-180.png","icons/icon-192.png","icons/icon-512.png"];
+self.addEventListener('install',e=>{e.waitUntil(caches.open(VERSION).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()));});
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==VERSION&&k!=='vga-fonts').map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
+self.addEventListener('fetch',e=>{
+  const r=e.request;if(r.method!=='GET')return;const u=new URL(r.url);
+  if(u.origin===location.origin){
+    // network first so updates show up right away, cache when offline
+    e.respondWith(fetch(r).then(res=>{if(res.ok){const cp=res.clone();caches.open(VERSION).then(c=>c.put(r,cp));}return res;})
+      .catch(()=>caches.match(r,{ignoreSearch:true}).then(m=>m||caches.match('./'))));
+  }else if(u.hostname==='fonts.googleapis.com'||u.hostname==='fonts.gstatic.com'){
+    e.respondWith(caches.open('vga-fonts').then(c=>c.match(r).then(m=>{const net=fetch(r).then(res=>{c.put(r,res.clone());return res;}).catch(()=>m);return m||net;})));
+  }
+});

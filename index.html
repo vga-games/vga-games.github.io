@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="ar">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#071821">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<title>علبة ألعاب VGA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Cairo:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared/retro.css">
+<style>
+/* VOICE occasion: a game pack
+   IDEA a 1995 shareware game-pack launcher running on the beige VGA monitor
+   PICTURE the launcher screen: menu on the left, live preview of the chosen game on the right
+   COLOUR cool night desk, lapis and turquoise UI, warm pixel previews
+   TYPE Press Start 2P on screen, Cairo for the Arabic UI
+   LAYOUT monitor first, then one card per game with its play link */
+.games{width:min(100%,860px);display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px}
+.game{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;cursor:pointer}
+.game.sel{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.game h2{font-size:20px;margin:0;color:var(--accent);line-height:1.2}
+.game .en{font:9px "Press Start 2P",monospace;color:var(--mute);direction:ltr;text-align:right}
+.game p{margin:0;font-size:15px;color:var(--mute);flex:1}
+.meta{display:flex;flex-wrap:wrap;gap:6px}
+.meta span{font-size:13px;color:var(--ink);background:#0e3442;border:1px solid var(--line);border-radius:6px;padding:1px 8px}
+a.key{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;align-self:flex-start}
+.soon{width:min(100%,860px);color:var(--mute);font-size:14px;margin:0}
+</style>
+
+<div class="wrap" dir="rtl">
+  <header>
+    <h1>علبة ألعاب VGA</h1>
+    <p class="tag">5 ألعاب كلاسيكية بجرافيكس 1995 وموسيقى AdLib، وبتشتغل على الموبايل والكمبيوتر</p>
+  </header>
+
+  <div class="mon">
+    <div class="glass"><canvas id="scr" dir="ltr" width="320" height="200" aria-label="قائمة الألعاب"></canvas></div>
+    <div class="chin"><span><span class="led"></span>VGA GAME PACK</span><span>↑↓ SELECT · ENTER PLAY</span></div>
+  </div>
+
+  <section class="games" id="games"></section>
+  <p class="soon">قريب: كاسحة الألغام، والضفدع اللي بيعدّي الطريق.</p>
+</div>
+
+<script src="shared/retro.js"></script>
+<script>
+{
+const R=Retro,W=R.W,HX=R.HX,BAY=R.BAY;
+const GAMES=[
+  {en:'SANDLINE',ar:'خط الرمال',url:'sandline.html',
+   desc:'ارسم خطوط في البحر المظلم واقفل مساحات عشان تكشف مشاهد من مصر: الأهرامات والقاهرة بالليل وسينا. اقفل 75% وتعدّي المرحلة.',
+   meta:['قفل مساحات','على طريقة Xonix','مقام الحجاز'],info:['TYPE  AREA GRAB','MUSIC HIJAZ FM','PLAY  ARROWS/SWIPE']},
+  {en:'WALLBREAKER',ar:'حيطة الطوب',url:'wallbreaker.html',
+   desc:'اضرب الكورة بالمضرب وكسّر حيطان طوب ملوّنة في 5 أشكال، ولمّ الكبسولات اللي بتوسّع المضرب وتكتّر الكور.',
+   meta:['تكسير طوب','5 مراحل','مقام لا صغير'],info:['TYPE  BRICK BREAKER','MUSIC A MINOR FM','PLAY  MOUSE/DRAG']},
+  {en:'SCARAB RUN',ar:'جري الجعران',url:'scarab.html',
+   desc:'جعران دهبي في مقبرة فرعونية بياكل حبات الدهب وبيهرب من 4 مومياوات. مفتاح الحياة بيقلب المطاردة عليهم.',
+   meta:['متاهة ومطاردة','متاهة جديدة كل مرحلة','مقام الكرد'],info:['TYPE  MAZE CHASE','MUSIC KURD FM','PLAY  ARROWS/SWIPE']},
+  {en:'COBRA OASIS',ar:'ثعبان الواحة',url:'snake.html',
+   desc:'كوبرا فيروزي بحلقات دهب في واحة مصرية، بياكل البلح ويطول. كل مرحلة ليها شكل حيطان جديد، وزهرة اللوتس والجعران الدهبي عليهم نقط زيادة.',
+   meta:['الثعبان','5 أشكال حيطان','مقام الراست بربع التون'],info:['TYPE  SNAKE','MUSIC RAST FM','PLAY  ARROWS/SWIPE']},
+  {en:'SKY SENTINEL',ar:'حارس السما',url:'invaders.html',
+   desc:'سفينة صقر دهبية بتحرس أهرامات الجيزة بالليل من موجات كائنات فضائية. الأهرامات الصغيرة بتحميك وبتتكسر حتة حتة، والموجات بتسرع كل ما تقل.',
+   meta:['غزاة من الفضاء','موجات بتسرع','مقام الصبا بربع التون'],info:['TYPE  SHOOTER','MUSIC SABA FM','PLAY  ARROWS/SPACE']}];
+
+/* ---------- cards ---------- */
+const box=document.getElementById('games');
+box.innerHTML=GAMES.map((g,i)=>`<article class="game" data-i="${i}"><div class="en">${i+1}. ${g.en}</div><h2>${g.ar}</h2><p>${g.desc}</p>
+  <div class="meta">${g.meta.map(m=>`<span>${m}</span>`).join('')}</div><a class="key" href="${g.url}" id="go${i}">العب ${g.ar}</a></article>`).join('');
+let sel=0;const cards=[...box.children];
+function select(i,snd=true){sel=(i+GAMES.length)%GAMES.length;cards.forEach((c,k)=>c.classList.toggle('sel',k===sel));if(snd)R.tone(660,.04,'square',.03);}
+cards.forEach((c,i)=>c.addEventListener('pointerenter',()=>{if(sel!==i)select(i,false);}));
+select(0,false);
+
+/* ---------- previews (160x100) ---------- */
+const PW=160,PH=100,pc=R.canvas(PW,PH),pg=pc.getContext('2d'),pimg=pg.createImageData(PW,PH),pout=new Uint32Array(pimg.data.buffer);
+const plasma=new Uint8Array(PW*PH),scene=new Uint32Array(PW*PH),pal=[];
+for(let y=0;y<PH;y++)for(let x=0;x<PW;x++){plasma[y*PW+x]=((Math.sin(Math.hypot(x-50,y-30)/5)+Math.sin(Math.hypot(x-130,y-80)/6)+2)*64)&255;}
+for(let i=0;i<256;i++){const t=(Math.sin(i/128*Math.PI)+1)/2;let c=[2+8*t,16+42*t,30+60*t];if((i&63)<3)c=c.map((v,k)=>v*.5+[90,208,224][k]*.5);pal.push(R.RGB(c[0]|0,c[1]|0,c[2]|0));}
+{const S=['#1a0d33','#3d1655','#7a2160','#c23e55','#ee7a3c','#ffc45a'].map(HX),G=['#c27236','#8a4630'].map(HX);
+ for(let y=0;y<PH;y++)for(let x=0;x<PW;x++){const b=BAY[(y&3)*4+(x&3)];let v;
+  if(y<70){const t=y/70*(S.length-1),i=Math.min(S.length-2,t|0);v=(t-i)*16>b?S[i+1]:S[i];}else v=y<85?G[0]:G[1];
+  const pyr=y>=24&&y<70&&Math.abs(x-40)<(y-24)*1.1;if(pyr)v=HX(x<40?'#a8603a':'#f2b868');
+  if(Math.hypot(x-120,y-58)<14&&y<70)v=HX('#ffe58a');scene[y*PW+x]=v;}}
+const sBall=R.sphere(7,['#2a0414','#7a1030','#d02c4c','#ff7a78','#fff0e0']),sBall5=R.sphere(5,['#0a2a3a','#4a9ab8','#a0e8ff','#e8fcff','#ffffff']);
+const BRK=['#e02c3c','#f07a1a','#f0c81a','#2ac85a','#1ac8c8','#2a6ae0'];
+const MAZE=['####################','#........##........#','#.##.###.##.###.##.#','#..................#','#.##.#.######.#.##.#','#....#...##...#....#',
+  '####.###.##.###.####','#..................#','#.##.###.##.###.##.#','#..#............#..#','#..................#','####################'];
+const GOLD=['#4a3008','#a07018','#e8b830','#fff0a0'];
+const sScar=[0,1].map(fr=>R.sprite(8,8,(x,y)=>{const bx=(x-3.5)/3.4,by=(y-4.7)/3.1,b=bx*bx+by*by,hx=(x-3.5)/1.9,hy=(y-1.1)/1.3;
+  if(b<=1){if(x===4&&y>=3&&y<=6)return '#3a2808';const l=-.5*bx-.6*by+.6*Math.sqrt(Math.max(0,1-b));return GOLD[Math.max(0,Math.min(3,Math.floor(l*3+1.3+BAY[(y&3)*4+(x&3)]/16-.5)))];}
+  if(hx*hx+hy*hy<=1)return y===0?'#5ad0c0':'#1e3a3a';const legs=fr?[[0,3],[7,3],[0,6],[7,6]]:[[0,2],[7,2],[0,5],[7,5]];return legs.some(([a,c])=>a===x&&c===y)?'#2a1a08':0;}));
+const sMum=[0,1].map(fr=>R.sprite(8,8,(x,y)=>{if((x===0||x===7)&&y===0)return 0;if(y===7&&(x+fr)%2===0)return 0;
+  if(y===2&&(x===1||x===2||x===5||x===6))return '#ff3a3a';if(y===3&&(x===1||x===2||x===5||x===6))return '#1a1408';return (x+2*y+fr)%5===0?'#7a6a50':(x<3?'#f4ecd8':x<6?'#d8ccb0':'#a8987a');}));
+const mazeC=(()=>{const c=R.canvas(PW,PH),g=c.getContext('2d');g.fillStyle='#050d18';g.fillRect(0,0,PW,PH);
+  MAZE.forEach((row,y)=>[...row].forEach((ch,x)=>{if(ch!=='#')return;const X=x*8,Y=y*8+2;g.fillStyle='#1c4ec0';g.fillRect(X,Y,8,8);g.fillStyle='#123a8a';g.fillRect(X+(x+y)%3,Y+3,2,1);
+    const open=(dx,dy)=>(MAZE[y+dy]||'')[x+dx]==='.';g.fillStyle='#e0b040';if(open(0,-1))g.fillRect(X,Y,8,1);if(open(-1,0))g.fillRect(X,Y,1,8);
+    g.fillStyle='#040c24';if(open(0,1))g.fillRect(X,Y+7,8,1);if(open(1,0))g.fillRect(X+7,Y,1,8);}));return c;})();
+const grassC=(()=>{const c=R.canvas(PW,PH),g=c.getContext('2d'),id=g.createImageData(PW,PH),d=new Uint32Array(id.data.buffer),F=['#0a2a1a','#123a24','#1a4a2e','#2a6a3e'].map(HX);
+  for(let y=0;y<PH;y++)for(let x=0;x<PW;x++){const b=BAY[(y&3)*4+(x&3)];d[y*PW+x]=(x<4||y<4||x>=PW-4||y>=PH-4)?HX((x+y)%4?'#3a5266':'#7fb0c8'):b<5?F[0]:b<13?F[1]:((x*7+y*13)%23===0?F[3]:F[2]);}
+  g.putImageData(id,0,0);return c;})();
+const LOOP=[];for(let x=2;x<=17;x++)LOOP.push([x,2]);for(let y=3;y<=9;y++)LOOP.push([17,y]);for(let x=16;x>=2;x--)LOOP.push([x,9]);for(let y=8;y>=3;y--)LOOP.push([2,y]);
+const sDateP=R.sprite(6,8,(x,y)=>{const D=['..g...','.gg...','.XXXX.','XXXXXX','XXXXXX','XXXXXX','XXXXXX','.XXXX.'][y][x];return D==='g'?'#3ac86a':D==='X'?(x<2&&y<5?'#e08a40':y>5?'#6a2a0a':'#a8501a'):0;});
+const AL=[['..XXXX..','.XXXXXX.','XXoXXoXX','XXXXXXXX','.X.XX.X.','X......X'],['..XXXX..','.XXXXXX.','XXoXXoXX','XXXXXXXX','X.X..X.X','.X....X.'],
+  ['.X....X.','..XXXX..','.XoXXoX.','XXXXXXXX','X.X..X.X','.X....X.']],ALC=['#ff5ad0','#3ae0ff','#5aff8a'];
+const sAl=ALC.map((col,r)=>[0,1].map(f=>R.sprite(8,6,(x,y)=>{const ch=f&&y>=4?AL[r][y][(x+1)&7]:AL[r][y][x];if(ch==='o')return '#ffffff';return ch==='X'?col:0;})));
+const sShipP=R.sprite(11,6,(x,y)=>{const S=['.....X.....','....XXX....','X..XXXXX..X','XXXXXXXXXXX','.XXXXXXXXX.','..G.....G..'][y][x];return S==='G'?'#ff7a1a':S==='X'?(y<2?'#fff0a0':x<5?'#f0c040':'#c89020'):0;});
+const skyC=(()=>{const c=R.canvas(PW,PH),g=c.getContext('2d'),id=g.createImageData(PW,PH),d=new Uint32Array(id.data.buffer),S=['#02040e','#06102c','#0e2250','#16306a'].map(HX);
+  for(let y=0;y<PH;y++)for(let x=0;x<PW;x++){const tt=y/PH*(S.length-1),i=Math.min(S.length-2,tt|0);d[y*PW+x]=(tt-i)*16>BAY[(y&3)*4+(x&3)]?S[i+1]:S[i];}
+  g.putImageData(id,0,0);g.fillStyle='#0e1c40';g.beginPath();g.moveTo(40,96);g.lineTo(80,62);g.lineTo(120,96);g.fill();g.fillStyle='#0a1426';g.fillRect(0,96,PW,4);
+  g.fillStyle='#e8f0ff';g.beginPath();g.arc(140,14,6,0,7);g.fill();g.fillStyle='#06102c';g.beginPath();g.arc(143,12,6,0,7);g.fill();return c;})();
+const pStars=Array.from({length:30},(_,k)=>[(k*53)%PW,(k*29)%70,1+k%3]);
+const bounce=(t,lo,hi)=>{const span=hi-lo,m=t%(2*span);return lo+(m<span?m:2*span-m);};
+
+function preview(i,t){
+  if(i===0){const off=(t/30)|0,trail=Math.min(50,(t/40)%80);
+    for(let y=0;y<PH;y++)for(let x=0;x<PW;x++){const k=y*PW+x;pout[k]=(x<60||y>=70)?scene[k]:pal[(plasma[k]+off)&255];}
+    pg.putImageData(pimg,0,0);pg.fillStyle='#fff2c0';pg.fillRect(60,0,1,70);pg.fillRect(60,69,100,1);
+    pg.fillStyle=((t/60)|0)%2?'#ffe45a':'#ff8a1a';pg.fillRect(60,30,trail,3);
+    pg.drawImage(sBall,Math.round(bounce(t*.05,64,150)),Math.round(bounce(t*.037,4,60)));pg.drawImage(sBall,Math.round(bounce(t*.043+40,64,150)),Math.round(bounce(t*.051+20,4,60)));}
+  else if(i===1){pg.fillStyle='#061a26';pg.fillRect(0,0,PW,PH);pg.fillStyle='#0c2e40';for(let y=0;y<PH;y+=10)for(let x=(y/10%2)*5;x<PW;x+=10)pg.fillRect(x,y,5,5);
+    const gone=((t/700)|0)%40;
+    for(let r=0;r<6;r++)for(let c=0;c<8;c++){if((r*8+c)*7%40<gone%40&&(r*8+c)%3===0)continue;const x=4+c*19,y=8+r*8;
+      pg.fillStyle='rgba(0,0,0,.5)';pg.fillRect(x+2,y+2,18,7);pg.fillStyle=BRK[r];pg.fillRect(x,y,18,7);pg.fillStyle='rgba(255,255,255,.55)';pg.fillRect(x,y,18,1);pg.fillRect(x,y,1,7);pg.fillStyle='rgba(0,0,0,.45)';pg.fillRect(x,y+6,18,1);pg.fillRect(x+17,y,1,7);}
+    const bx=bounce(t*.07,2,153),by=bounce(t*.055,58,88);pg.drawImage(sBall5,Math.round(bx),Math.round(by));
+    const px=Math.max(0,Math.min(PW-28,bx-12));pg.fillStyle='#1aa0a0';pg.fillRect(px,93,28,5);pg.fillStyle='#cfe6f6';pg.fillRect(px+5,93,18,5);pg.fillStyle='#ffffff';pg.fillRect(px+5,94,18,1);}
+  else if(i===3){pg.drawImage(grassC,0,0);
+    const L=LOOP.length,hd=Math.floor(t/130)%L,fr=((t/260)|0)%4;
+    pg.drawImage(sDateP,10*8+1,6*8);
+    for(let k=11;k>=0;k--){const [cx,cy]=LOOP[(hd-k+L)%L],x=cx*8,y=cy*8;
+      pg.fillStyle='rgba(0,0,0,.35)';pg.fillRect(x+2,y+6,6,2);
+      const band=k%4===2,c=band?['#8a5a10','#f0c040','#fff0a0']:k===0?['#0e5a46','#2aa880','#a8f0d0']:['#0e5a46','#1a8a6a','#4ac8a0'];
+      pg.fillStyle=c[0];pg.fillRect(x+1,y,6,8);pg.fillRect(x,y+1,8,6);pg.fillStyle=c[1];pg.fillRect(x+1,y+1,6,6);pg.fillStyle=c[2];pg.fillRect(x+2,y+1,3,2);
+      if(k===0){pg.fillStyle='#ffe040';pg.fillRect(x+2,y+2,1,1);pg.fillRect(x+5,y+2,1,1);if(fr===0){pg.fillStyle='#ff3a5a';pg.fillRect(x+3,y-2,2,2);}}}}
+  else if(i===4){pg.drawImage(skyC,0,0);for(const s of pStars){pg.fillStyle=Math.sin(t/400*s[2]+s[0])>.3?'#ffffff':'#4a5a9a';pg.fillRect(s[0],s[1],1,1);}
+    const fr=((t/400)|0)%2,ox=bounce(t*.012,4,42),shipX=bounce(t*.04,8,140);
+    for(let r=0;r<3;r++)for(let c=0;c<7;c++){if((r*7+c)*5%21<((t/900)|0)%22&&(r+c)%3===0)continue;pg.drawImage(sAl[r][fr],Math.round(ox+c*16),10+r*11);}
+    pg.fillStyle='#e8b868';for(const x of[22,72,122]){pg.beginPath();pg.moveTo(x,74);pg.lineTo(x-9,84);pg.lineTo(x+9,84);pg.fill();}
+    const sy=86-((t*.12)%80);pg.fillStyle='#b0f8ff';pg.fillRect(Math.round(shipX)+5,Math.round(sy),1,4);
+    pg.drawImage(sShipP,Math.round(shipX),89);}
+  else{pg.drawImage(mazeC,0,0);const pos=bounce(t*.03,8,144),right=((t*.03)%(272))<136,fr=((t/90)|0)%2;
+    pg.fillStyle='#ffe7a0';for(let x=1;x<19;x++){const cx=x*8+3;if(right?cx>pos+4:cx<pos)pg.fillRect(cx,3*8+5,2,2);}
+    for(const y of[1,7,10])for(let x=1;x<19;x++)if((MAZE[y]||'')[x]==='.')pg.fillRect(x*8+3,y*8+5,2,2);
+    pg.save();pg.translate(Math.round(pos)+4,3*8+6);pg.rotate(right?Math.PI/2:-Math.PI/2);pg.drawImage(sScar[fr],-4,-4);pg.restore();
+    const mx=right?pos-26:pos+26;if(mx>4&&mx<150)pg.drawImage(sMum[fr],Math.round(mx),3*8+2);}
+}
+
+/* ---------- launcher screen ---------- */
+const cv=document.getElementById('scr'),ctx=R.init(cv);let t=0;
+function render(){
+  ctx.fillStyle='#071821';ctx.fillRect(0,0,W,200);ctx.fillStyle='#0c2a36';for(let y=16;y<200;y+=8)for(let x=((y/8)%2)*4;x<W;x+=8)ctx.fillRect(x,y,1,1);
+  R.hudBar();R.txt('VGA GAME PACK',6,4,'#ffe27a');R.txt('1995',314,4,'#ffffff','right');
+  R.panel(6,22,132,110);
+  GAMES.forEach((g,i)=>{const y=27+i*17;if(i===sel){ctx.fillStyle="#1c5a6e";ctx.fillRect(11,y-2,122,15);ctx.fillStyle="#6ac0d8";ctx.fillRect(11,y-2,122,1);ctx.fillStyle="#030c14";ctx.fillRect(11,y+12,122,1);
+      if(R.blink(t))R.txt('>',14,y+2,'#ffe27a');}
+    R.txt(g.en,26,y+2,i===sel?'#ffffff':'#7fb0c8');});
+  R.txt(GAMES.length+' GAMES',72,116,'#7fb0c8','center');
+  R.panel(142,22,172,110);preview(sel,t);ctx.drawImage(pc,148,27);
+  R.panel(6,136,308,60);GAMES[sel].info.forEach((s,k)=>R.txt(s,16,144+k*12,k?'#c8e8f0':'#ffe27a'));
+  if(R.blink(t))R.txt('ENTER OR TAP TO PLAY',160,182,'#7af0e0','center');
+}
+const go=()=>{R.tone(880,.08,'square',.04);document.getElementById('go'+sel).click();};
+addEventListener('keydown',e=>{const k=(e.key||'').toLowerCase();R.ensureAC();
+  if(k==='arrowdown'||k==='s'||k==='arrowright'){e.preventDefault();select(sel+1);}
+  else if(k==='arrowup'||k==='w'||k==='arrowleft'){e.preventDefault();select(sel-1);}
+  else if(k==='enter'){e.preventDefault();go();}
+  else if(k>='1'&&k<=String(GAMES.length)&&k.length===1)select(+k-1);
+  else if(k==='m')R.toggleMute();});
+cv.addEventListener('pointerdown',e=>{R.ensureAC();const [x,y]=R.canvasXY(e);
+  if(x<140&&y>22&&y<112){const i=Math.floor((y-25)/17);if(i>=0&&i<GAMES.length){if(i===sel)go();else select(i);}return;}
+  if(y>=136||x>=140)go();});
+R.loop(dt=>{t+=dt;},render);
+}
+</script>
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>

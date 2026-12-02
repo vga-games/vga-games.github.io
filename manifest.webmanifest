@@ -1,0 +1,25 @@
+{
+  "name": "علبة ألعاب VGA",
+  "short_name": "ألعاب VGA",
+  "description": "ألعاب كلاسيكية بجرافيكس 1995 وموسيقى AdLib على مقامات شرقية",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#071821",
+  "theme_color": "#071821",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

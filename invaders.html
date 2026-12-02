@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="ar">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#071821">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<title>حارس السما</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Cairo:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared/retro.css">
+<style>
+/* VOICE occasion: a game
+   IDEA the beige 1995 VGA monitor running a fixed shooter: a golden falcon ship guards Giza at night from alien waves
+   PICTURE the live 320x200 screen
+   COLOUR cool night desk, deep night sky, magenta/cyan/green aliens, gold ship, sandstone shields
+   TYPE Press Start 2P on screen, Cairo for the Arabic UI
+   LAYOUT monitor first, then move/fire keys and buttons, then help */
+.pad3{display:grid;grid-template-columns:72px 96px 72px;gap:8px;direction:ltr}
+.pad3 .key{min-height:64px;font-size:22px;padding:0}
+.pad3 .fire{background:#e8c87a;box-shadow:inset 0 -5px 0 #b0904a,0 2px 0 #000;font-size:16px}
+@media (hover:hover) and (pointer:fine){.pad3{display:none}}
+</style>
+
+<div class="wrap" dir="rtl">
+  <header>
+    <h1>حارس السما</h1>
+    <p class="tag">لعبة غزاة من الفضاء بجرافيكس VGA بتاع 1995 وموسيقى AdLib على مقام الصبا</p>
+    <a class="home" href="index.html">→ كل الألعاب</a>
+  </header>
+
+  <div class="mon">
+    <div class="glass"><canvas id="scr" dir="ltr" width="320" height="200" aria-label="شاشة اللعبة"></canvas></div>
+    <div class="chin"><span><span class="led"></span>SKY SENTINEL VGA</span><span>MODE 13H · 320x200 · 256 COLORS</span></div>
+  </div>
+
+  <div class="ctl">
+    <div class="pad3" id="pad3">
+      <button class="key" data-k="L" aria-label="شمال">◀</button>
+      <button class="key fire" data-k="F">ضرب</button>
+      <button class="key" data-k="R" aria-label="يمين">▶</button>
+    </div>
+    <div class="btns">
+      <button class="key" id="bStart">ابدأ اللعب</button>
+      <button class="key" id="bMute">الصوت: شغّال</button>
+      <button class="key" id="bMusic">الموسيقى: شغّالة</button>
+    </div>
+    <p class="kb">الحركة <b>←→</b> أو <b>AD</b> · ضرب <b>SPACE</b> · إيقاف <b>P</b> · صوت <b>M</b> · موسيقى <b>N</b> · بدء <b>ENTER</b></p>
+  </div>
+
+  <section class="help">
+    <div class="card"><h2>الهدف</h2><p>انت سفينة صقر دهبية بتحرس الأهرامات بالليل. اضرب كل الكائنات قبل ما توصلك. كل ما عددهم يقل بيمشوا أسرع، وكل موجة بتبدأ أوطى من اللي قبلها.</p></div>
+    <div class="card"><h2>النقط</h2><p><span class="sw" style="background:#5aff8a"></span>الخنفسة 10 · <span class="sw" style="background:#3ae0ff"></span>قنديل البحر 20 · <span class="sw" style="background:#ff5ad0"></span>العين 30 · <span class="sw" style="background:#ff4a6a"></span>الطبق الطاير اللي بيعدّي فوق من 50 لـ 300.</p></div>
+    <div class="card"><h2>الحماية والتحكم</h2><p>الأهرامات الصغيرة بتحميك من ضربهم، بس بتتآكل حتة حتة. على الموبايل اسحب صباعك على الشاشة والسفينة بتتحرك وتضرب لوحدها، أو استخدم الأزرار.</p></div>
+  </section>
+</div>
+
+<script src="shared/retro.js"></script>
+<script>
+{
+const R=Retro,W=R.W,HX=R.HX,BAY=R.BAY;
+const cv=document.getElementById('scr'),ctx=R.init(cv);
+const PY=174,FL=8,FR=312,COLS=10,ROWS=5,CW=20,RH=14;
+
+/* ---------- sprites ---------- */
+function pix(rows,col){return R.sprite(rows[0].length,rows.length,(x,y)=>{const c=rows[y][x];if(c==='.')return 0;if(c==='o')return '#ffffff';if(c==='p')return '#100818';return col(x,y,c);});}
+const tint=(hi,base,lo)=>(x,y)=>y<2?hi:y>5?lo:base;
+const A=[['....XXXX....','..XXXXXXXX..','.XXXooooXXX.','XXXXopoXXXXX','XXXXXXXXXXXX','..X..XX..X..','.X.X....X.X.','X..........X'],
+         ['....XXXX....','..XXXXXXXX..','.XXXooooXXX.','XXXXXopoXXXX','XXXXXXXXXXXX','..X..XX..X..','..X.X..X.X..','.X........X.']];
+const B=[['...XXXXXX...','.XXXXXXXXXX.','XXoXXXXXXoXX','XXXXXXXXXXXX','.X.X.X.X.X.X','X.X.X.X.X.X.','.X.X.X.X.X.X','............'],
+         ['...XXXXXX...','.XXXXXXXXXX.','XXoXXXXXXoXX','XXXXXXXXXXXX','X.X.X.X.X.X.','.X.X.X.X.X.X','X.X.X.X.X.X.','............']];
+const C=[['..X......X..','...X....X...','..XXXXXXXX..','.XXoXXXXoXX.','XXXXXXXXXXXX','X.XXXXXXXX.X','X.X......X.X','...XX..XX...'],
+         ['..X......X..','...X....X...','..XXXXXXXX..','.XXoXXXXoXX.','XXXXXXXXXXXX','X.XXXXXXXX.X','..X......X..','.XX......XX.']];
+const KIND=[{rows:A,c:tint('#ffb0f0','#ff5ad0','#a02880'),pts:30},{rows:B,c:tint('#b0f8ff','#3ae0ff','#1a7a9a'),pts:20},{rows:C,c:tint('#c0ffd0','#5aff8a','#1a9a4a'),pts:10}];
+const sInv=KIND.map(k=>k.rows.map(r=>pix(r,k.c)));
+const SHIP=['.......X.......','......XXX......','......XWX......','.X...XXXXX...X.','XXX.XXXXXXX.XXX','XXXXXXXXXXXXXXX','.XXXXXXXXXXXXX.','..GG.......GG..'];
+const sShip=[0,1].map(f=>R.sprite(15,8,(x,y)=>{const c=SHIP[y][x];if(c==='.')return 0;if(c==='W')return '#b0f8ff';if(c==='G')return f?'#ffd040':'#ff7a1a';
+  if(y<3)return '#fff0a0';return x<7?(y<5?'#f0c040':'#c89020'):(y<5?'#d8a028':'#8a5a10');}));
+const UFO=['.....XXXXXX.....','...XXXXXXXXXX...','..XX.XX..XX.XX..','.XXXXXXXXXXXXXX.','XXXXXXXXXXXXXXXX','..XXX..XX..XXX..','...X........X...'];
+const sUfo=[0,1].map(f=>R.sprite(16,7,(x,y)=>{const c=UFO[y][x];if(c==='.')return 0;if(y===2&&x%4===(f?1:3))return '#fff6a0';return y<2?'#ffb0c0':y<4?'#ff4a6a':'#a01a3a';}));
+
+/* ---------- background: night over Giza ---------- */
+const bgC=(()=>{const c=R.canvas(W,184),g=c.getContext('2d'),id=g.createImageData(W,184),d=new Uint32Array(id.data.buffer);
+  const S=['#02040e','#040a1e','#08143a','#0e2250','#16306a'].map(HX);
+  for(let y=0;y<184;y++)for(let x=0;x<W;x++){const t=Math.min(1,y/165)*(S.length-1),i=Math.min(S.length-2,t|0);d[y*W+x]=(t-i)*16>BAY[(y&3)*4+(x&3)]?S[i+1]:S[i];}
+  g.putImageData(id,0,0);
+  g.save();g.beginPath();g.arc(262,30,11,0,7);g.clip();g.fillStyle='#e8f0ff';g.beginPath();g.rect(0,0,W,184);g.arc(268,26,10,0,7);g.fill('evenodd');g.restore();
+  const pyr=(cx,base,h,lit,dark)=>{g.fillStyle=dark;g.beginPath();g.moveTo(cx,base-h);g.lineTo(cx-h*1.3,base);g.lineTo(cx,base);g.fill();g.fillStyle=lit;g.beginPath();g.moveTo(cx,base-h);g.lineTo(cx,base);g.lineTo(cx+h*1.1,base);g.fill();};
+  pyr(70,172,46,'#16264e','#0c1834');pyr(170,172,34,'#14224a','#0a1430');pyr(240,172,22,'#12204a','#0a1430');
+  g.fillStyle='#0a1426';g.fillRect(0,170,W,14);g.fillStyle='#3a5266';g.fillRect(0,170,W,1);g.fillStyle='#1a2a3a';for(let x=0;x<W;x+=6)g.fillRect(x,175+(x%12?0:3),3,1);
+  return c;})();
+const stars=Array.from({length:70},()=>({x:Math.random()*W|0,y:18+Math.random()*120|0,p:Math.random()*6.28,s:.5+Math.random()*2}));
+
+/* ---------- destructible sandstone shields ---------- */
+const SW=24,SH=16,SX=[42,114,186,258],SY=148;
+let shields=[];
+function makeShields(){shields=SX.map(x=>{const c=R.canvas(SW,SH),g=c.getContext('2d'),id=g.createImageData(SW,SH),d=new Uint32Array(id.data.buffer);
+  for(let y=0;y<SH;y++)for(let px=0;px<SW;px++){if(Math.abs(px-11.5)>(y+2)*.75)continue;if(y>10&&Math.abs(px-11.5)<3)continue;
+    let col=px<12?'#e8b868':'#a8703a';if(y%4===3)col=px<12?'#b88a48':'#7a4a24';if(y<2)col='#fff0b0';d[y*SW+px]=HX(col);}
+  g.putImageData(id,0,0);return{x,c,g,id,d};});}
+function shieldHit(px,py,r=3){for(const s of shields){const lx=Math.floor(px-s.x),ly=Math.floor(py-SY);if(lx<0||ly<0||lx>=SW||ly>=SH)continue;
+  if(!s.d[ly*SW+lx])continue;for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){const x=lx+dx,y=ly+dy;if(x<0||y<0||x>=SW||y>=SH)continue;if(dx*dx+dy*dy<=r*r&&Math.random()<.75)s.d[y*SW+x]=0;}
+  s.g.putImageData(s.id,0,0);return true;}return false;}
+function shieldEraseRect(x0,y0,w,h){for(const s of shields){let ch=false;for(let y=Math.max(0,Math.floor(y0-SY));y<Math.min(SH,Math.ceil(y0+h-SY));y++)for(let x=Math.max(0,Math.floor(x0-s.x));x<Math.min(SW,Math.ceil(x0+w-s.x));x++){if(s.d[y*SW+x]){s.d[y*SW+x]=0;ch=true;}}if(ch)s.g.putImageData(s.id,0,0);}}
+
+/* ---------- music: maqam Saba on D (D Ed F Gb A Bb C) with quarter tones ---------- */
+const CH={D:['D4','A4','D5'],Bb:['Bb3','F4','Bb4'],C:['C4','G4','C5'],A:['A3','E4','A4']};
+const songTitle=R.buildSong({bpm:()=>76,roots:['D3','Bb2','C3','D3'],chords:[CH.D,CH.Bb,CH.C,CH.D],bass:[0,null,null,null,null,null,null,null,7,null,null,null,null,null,null,null],arp:4,pad:1,
+  lead:['D5 - - - - - Ed5 - F5 - - - Gb5 - - -','F5 - - - Ed5 - - - D5 - - - - - - -','A4 - - - C5 - - - Ed5 - - - F5 - Ed5 -','D5 - - - - - - - - - - - . . . .']});
+const songGame=R.buildSong({bpm:()=>Math.min(146,118+level*3),roots:['D3','Bb2','C3','A2','D3','Bb2','C3','A2'],chords:[CH.D,CH.Bb,CH.C,CH.A,CH.D,CH.Bb,CH.C,CH.A],
+  bass:[0,null,0,null,12,null,0,null,0,null,0,null,12,null,7,null],arp:2,drums:1,
+  lead:['D5 - Ed5 - F5 - Gb5 - F5 - Ed5 - D5 - - .','F5 - - . Gb5 - F5 - Ed5 - D5 - Ed5 - - .','A5 - - . Bb5 - A5 - Gb5 - F5 - Ed5 - - .','D5 - - - - - . . A4 . C5 . Ed5 . D5 .',
+    'D6 - - . C6 - Bb5 - A5 - - . Gb5 . F5 .','F5 - Gb5 - A5 - - . Bb5 . A5 . Gb5 - - .','Ed5 - F5 - Gb5 - A5 - Bb5 - C6 - Bb5 - A5 .','Gb5 - - - Ed5 - - - D5 - - - - - . .']});
+
+/* ---------- state ---------- */
+let state='title',level=1,score=0,lives=3,hi=R.getHi('invaders-hi');
+let inv=[],fx=0,fy=0,dirX=1,frame=0,stepT=0,march=0,ship={x:152},shot=null,bombs=[],ufo=null,ufoT=0,fireT=0;
+let keyL=false,keyR=false,keyF=false,drag=null,touchFire=false,frameT=0,timer=0,shake=0,parts=[],pops=[];
+const saveHi=()=>{if(score>hi){hi=score;R.setHi('invaders-hi',hi);}};
+const alive=()=>inv.filter(i=>i.alive);
+const ix=i=>fx+i.c*CW,iy=i=>fy+i.r*RH;
+function newWave(){inv=[];for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++)inv.push({r,c,k:r===0?0:r<3?1:2,alive:true});
+  fx=64;fy=34+Math.min(level-1,6)*6;dirX=1;frame=0;stepT=0;bombs=[];shot=null;ufo=null;ufoT=15000+Math.random()*8000;fireT=1200;makeShields();state='ready';timer=1500;}
+function startGame(){R.ensureAC();level=1;score=0;lives=3;parts=[];pops=[];ship.x=152;newWave();}
+function fire(){if(shot||state!=='play')return;shot={x:ship.x+7,y:PY-2};R.tone(1200,.08,'square',.03,0,300);}
+function boom(x,y,cols,n=16){R.burst(parts,x,y,n,cols,1.6);}
+function hitShip(){state='dying';timer=1800;lives--;shake=10;boom(ship.x+7,PY+4,['#fff0a0','#f0c040','#ff7a1a','#b0f8ff'],70);R.sfxDie();bombs=[];shot=null;}
+function stepFormation(){
+  const al=alive();if(!al.length)return;
+  let minX=1e9,maxX=-1e9,maxY=0;for(const i of al){minX=Math.min(minX,ix(i));maxX=Math.max(maxX,ix(i)+12);maxY=Math.max(maxY,iy(i)+8);}
+  const dx=2+Math.min(2,(level-1)*.5);
+  if((dirX>0&&maxX+dx>FR)||(dirX<0&&minX-dx<FL)){fy+=6;dirX=-dirX;}else fx+=dx*dirX;
+  frame^=1;R.tone([98,87,78,73][march++%4],.09,'square',.035);
+  for(const i of al)shieldEraseRect(ix(i),iy(i),12,8);
+  if(maxY+6>=PY){lives=1;hitShip();}
+}
+function update(dt){
+  frameT+=dt;
+  if(state==='ready'){timer-=dt;if(timer<=0)state='play';}
+  else if(state==='play'){
+    const mv=.13*dt;if(keyL)ship.x-=mv;if(keyR)ship.x+=mv;ship.x=Math.max(FL,Math.min(FR-15,ship.x));
+    if(keyF||touchFire)fire();
+    const al=alive();stepT+=dt;const si=Math.max(28,30+al.length*11-level*10);while(stepT>=si&&state==='play'){stepT-=si;stepFormation();}
+    if(shot){shot.y-=.32*dt;
+      if(shot.y<18)shot=null;
+      else if(shieldHit(shot.x,shot.y,2))shot=null;
+      else{for(const i of al){const x=ix(i),y=iy(i);if(shot.x>=x&&shot.x<x+12&&shot.y>=y&&shot.y<y+8){i.alive=false;const p=KIND[i.k].pts;score+=p;shot=null;
+          boom(x+6,y+4,[KIND[i.k].c(0,0),KIND[i.k].c(0,3),'#ffffff']);R.tone(180,.18,'sawtooth',.045,0,60);break;}}
+        if(shot&&ufo&&shot.x>=ufo.x&&shot.x<ufo.x+16&&shot.y>=24&&shot.y<31){const v=[50,100,150,300][Math.random()*4|0];score+=v;pops.push({x:ufo.x+8,y:24,txt:''+v,t:0});
+          boom(ufo.x+8,27,['#ff4a6a','#ffb0c0','#fff6a0'],30);R.arp([1047,784,1319],.05);ufo=null;shot=null;}
+        if(shot)for(const b of bombs)if(Math.abs(b.x-shot.x)<3&&Math.abs(b.y-shot.y)<5){b.dead=true;shot=null;boom(b.x,b.y,['#ffffff','#ffb040'],6);break;}}}
+    fireT-=dt;
+    if(fireT<=0&&al.length&&bombs.length<Math.min(6,2+level)){fireT=Math.max(260,1000-level*90)*(.6+Math.random()*.8);
+      const cols=[...new Set(al.map(i=>i.c))],c=cols[Math.random()*cols.length|0];let low=null;for(const i of al)if(i.c===c&&(!low||i.r>low.r))low=i;
+      if(low)bombs.push({x:ix(low)+6,y:iy(low)+8,v:.085+level*.008+Math.random()*.03});}
+    for(const b of bombs){if(b.dead)continue;b.y+=b.v*dt;
+      if(b.y>186)b.dead=true;else if(shieldHit(b.x,b.y+5,3))b.dead=true;
+      else if(b.y+6>=PY&&b.y<=PY+8&&b.x>=ship.x&&b.x<ship.x+15){b.dead=true;hitShip();break;}}
+    bombs=bombs.filter(b=>!b.dead);
+    ufoT-=dt;if(!ufo&&ufoT<=0){const left=Math.random()<.5;ufo={x:left?-16:W,v:left?.05:-.05};ufoT=18000+Math.random()*9000;}
+    if(ufo){ufo.x+=ufo.v*dt;if(((frameT/120)|0)%2)R.tone(ufo.v>0?880:840,.03,'triangle',.012);if(ufo.x<-20||ufo.x>W+4)ufo=null;}
+    if(state==='play'&&!alive().length){const b=500*level;score+=b;saveHi();state='clear';timer=2400;R.sfxClear();bombs=[];shot=null;ufo=null;}
+  }else if(state==='dying'){timer-=dt;if(timer<=0){if(lives<=0){state='over';saveHi();}else{ship.x=152;state='ready';timer=1200;}}}
+  else if(state==='clear'){timer-=dt;if(timer<=0){level++;newWave();}}
+  parts=R.stepParts(parts,dt);for(const p of pops)p.t+=dt;pops=pops.filter(p=>p.t<900);shake=Math.max(0,shake-dt/40);
+  R.setSong(state==='title'?songTitle:(state==='play'||state==='dying'||state==='ready')?songGame:null);
+}
+
+/* ---------- drawing ---------- */
+function drawSky(){ctx.drawImage(bgC,0,16);for(const s of stars){const a=.35+.65*(Math.sin(frameT/1000*s.s+s.p)*.5+.5);ctx.fillStyle=a>.8?'#ffffff':a>.55?'#a8b8ff':'#4a5a9a';ctx.fillRect(s.x,s.y,1,1);}}
+function render(){
+  ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#000';ctx.fillRect(0,0,W,200);
+  if(state==='title'){
+    drawSky();const f=((frameT/500)|0)%2;KIND.forEach((k,r)=>{for(let c=0;c<6;c++)ctx.drawImage(sInv[r][f],98+c*22+(f?2:0),36+r*14);});
+    ctx.fillStyle='rgba(2,10,26,.72)';ctx.fillRect(0,86,W,66);
+    ctx.font='24px '+R.FONT;ctx.textAlign='center';ctx.textBaseline='top';ctx.fillStyle='#3a2406';ctx.fillText('SKY SENTINEL',162,96);
+    ctx.fillStyle='#e8b830';ctx.fillText('SKY SENTINEL',160,94);ctx.save();ctx.beginPath();ctx.rect(0,94,W,11);ctx.clip();ctx.fillStyle='#fff0a0';ctx.fillText('SKY SENTINEL',160,94);ctx.restore();
+    if(R.blink(frameT))R.txt('PRESS ENTER OR TAP',160,130,'#7af0e0','center');
+    ctx.drawImage(sShip[f],152,PY);
+    R.hudBar();R.txt('HI '+R.pad6(hi),6,4,'#ffe27a');R.txt('VGA 256',314,4,'#ffffff','right');return;
+  }
+  const sx=shake?Math.round(Math.random()*shake-shake/2):0,sy=shake?Math.round(Math.random()*shake-shake/2):0;
+  ctx.save();ctx.translate(sx,sy);drawSky();
+  for(const s of shields)ctx.drawImage(s.c,s.x,SY);
+  for(const i of inv)if(i.alive)ctx.drawImage(sInv[i.k][frame],Math.round(ix(i)),Math.round(iy(i)));
+  if(ufo)ctx.drawImage(sUfo[((frameT/150)|0)%2],Math.round(ufo.x),24);
+  if(shot){ctx.fillStyle='#b0f8ff';ctx.fillRect(Math.round(shot.x),Math.round(shot.y),1,5);ctx.fillStyle='#ffffff';ctx.fillRect(Math.round(shot.x),Math.round(shot.y),1,2);}
+  for(const b of bombs){const z=((frameT/80)|0)%2,x=Math.round(b.x),y=Math.round(b.y);ctx.fillStyle='#ffb040';ctx.fillRect(x-1+z,y,1,2);ctx.fillRect(x-z,y+2,1,2);ctx.fillRect(x-1+z,y+4,1,2);ctx.fillStyle='#fff0a0';ctx.fillRect(x,y+5,1,1);}
+  if(state!=='dying'&&state!=='over')ctx.drawImage(sShip[((frameT/90)|0)%2],Math.round(ship.x),PY);
+  R.drawParts(parts);for(const p of pops)R.txt(p.txt,Math.max(16,Math.min(304,p.x)),p.y-p.t/40,'#ffe27a','center');
+  ctx.restore();
+  R.hudBar();R.txt('W'+level,4,4,'#ffe27a');R.txt(R.pad6(score),32,4,'#ffffff');R.hearts(lives,88,5);R.txt('HI '+R.pad6(Math.max(hi,score)),314,4,'#ffe27a','right');
+  if(state==='ready'){R.panel(104,104,112,24);R.txt('WAVE '+level,160,112,'#ffe27a','center');}
+  if(state==='paused'){R.panel(100,96,120,32);R.txt('PAUSED',160,108,'#ffe27a','center');}
+  if(state==='clear'){R.panel(64,84,192,44);R.txt('WAVE CLEARED!',160,94,'#7af0a0','center');R.txt('BONUS +'+500*level,160,110,'#ffe27a','center');}
+  if(state==='over'){R.panel(56,62,208,78);R.txt('GAME OVER',160,72,'#ff5a6a','center');R.txt('SCORE '+R.pad6(score),160,90,'#ffffff','center');
+    R.txt('HI    '+R.pad6(hi),160,104,'#ffe27a','center');if(R.blink(frameT))R.txt('ENTER OR TAP',160,122,'#7af0a0','center');}
+}
+
+/* ---------- input ---------- */
+function primary(){if(state==='title'||state==='over')startGame();else if(state==='play'||state==='ready')state='paused';else if(state==='paused')state='play';}
+addEventListener('keydown',e=>{R.ensureAC();const k=(e.key||'').toLowerCase();
+  if(k==='arrowleft'||k==='a'){keyL=true;e.preventDefault();return;}
+  if(k==='arrowright'||k==='d'){keyR=true;e.preventDefault();return;}
+  if(k===' '||k==='arrowup'||k==='w'){e.preventDefault();if(state==='title'||state==='over')startGame();else if(state==='paused')state='play';else keyF=true;return;}
+  if(k==='enter'){e.preventDefault();primary();return;}
+  if(k==='p'||k==='escape'){if(state==='play'||state==='ready')state='paused';else if(state==='paused')state='play';}
+  if(k==='m')R.toggleMute();if(k==='n')R.toggleMusic();});
+addEventListener('keyup',e=>{const k=(e.key||'').toLowerCase();if(k==='arrowleft'||k==='a')keyL=false;if(k==='arrowright'||k==='d')keyR=false;if(k===' '||k==='arrowup'||k==='w')keyF=false;});
+cv.addEventListener('pointerdown',e=>{R.ensureAC();if(state==='title'||state==='over'){startGame();return;}if(state==='paused'){state='play';return;}
+  drag=R.canvasXY(e)[0];if(e.pointerType!=='mouse')touchFire=true;else fire();try{cv.setPointerCapture(e.pointerId)}catch(_){}});
+cv.addEventListener('pointermove',e=>{const x=R.canvasXY(e)[0];if(e.pointerType==='mouse'){if(state==='play'||state==='ready')ship.x=Math.max(FL,Math.min(FR-15,x-7));}
+  else if(drag!==null){ship.x=Math.max(FL,Math.min(FR-15,ship.x+(x-drag)*1.5));drag=x;}});
+const endDrag=()=>{drag=null;touchFire=false;};cv.addEventListener('pointerup',endDrag);cv.addEventListener('pointercancel',endDrag);
+document.querySelectorAll('#pad3 .key').forEach(b=>{const k=b.dataset.k,set=v=>{if(k==='L')keyL=v;else if(k==='R')keyR=v;else keyF=v;};
+  b.addEventListener('pointerdown',e=>{e.preventDefault();R.ensureAC();b.classList.add('on');if(state==='title'||state==='over'){startGame();return;}if(state==='paused')state='play';set(true);});
+  const off=()=>{b.classList.remove('on');set(false);};b.addEventListener('pointerup',off);b.addEventListener('pointerleave',off);b.addEventListener('pointercancel',off);});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&(state==='play'||state==='ready'))state='paused';});
+R.bind({start:document.getElementById('bStart'),mute:document.getElementById('bMute'),music:document.getElementById('bMusic'),state:()=>state,primary});
+R.loop(update,render);
+}
+</script>
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
