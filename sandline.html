@@ -18,15 +18,15 @@
 /* VOICE occasion: a game
    IDEA a beige 1995 PC monitor running a DOS area-grabber in VGA mode 13h
    PICTURE the live 320x200 game screen inside a CRT bezel
-   COLOUR night room #15111d, beige plastic #d9d0b9, VGA gold #ffd25a, plasma indigo
+   COLOUR plain light room #e6f1f3, beige plastic #d9d0b9, plain light sea per scene
    TYPE Press Start 2P on screen, Cairo for the Arabic UI
    LAYOUT monitor as large as the screen allows, keys and help beneath; phone: monitor, d-pad, buttons */
-:root{color-scheme:dark;--bg:#071821;--glow:#0f3644;--tile:#11394a;--ink:#e2f0f2;--mute:#9cc2cc;--beige:#d9d0b9;--beige2:#a99e84;--key:#2a2418;--accent:#5fe0d0;--panel:#0b2531;--line:#1d4a5a}
-:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light;--bg:#e6f1f3;--ink:#1c2f38;--mute:#4a6470;--beige:#d9d0b9;--beige2:#a99e84;--key:#2a2418;--accent:#0f7a72;--panel:#ffffff;--line:#c6dadf}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:light}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;background:var(--bg)}
 body{color:var(--ink);font:16px/1.65 Cairo,system-ui,sans-serif;overflow-x:clip;min-height:100svh;
-  background:radial-gradient(ellipse 70% 55% at 50% 32%,var(--glow) 0,transparent 70%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56'%3E%3Cg fill='none' stroke='%2311394a'%3E%3Crect x='18' y='18' width='20' height='20'/%3E%3Crect x='18' y='18' width='20' height='20' transform='rotate(45 28 28)'/%3E%3Cpath d='M0 28h14M42 28h14M28 0v14M28 42v14'/%3E%3C/g%3E%3C/svg%3E"),var(--bg)}
+  background:var(--bg)}
 .wrap{max-width:1100px;margin:0 auto;padding-block:14px 36px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;align-items:center;gap:14px}
 header{width:min(100%,860px);display:flex;justify-content:space-between;align-items:baseline;gap:4px 16px;flex-wrap:wrap}
 h1{font-size:clamp(26px,4vw,34px);margin:0;line-height:1.1;color:var(--accent)}
@@ -34,7 +34,7 @@ h1{font-size:clamp(26px,4vw,34px);margin:0;line-height:1.1;color:var(--accent)}
 .home{color:var(--accent);font-size:15px;font-weight:700;text-decoration:none;width:100%}
 .home:hover{text-decoration:underline}
 .mon{width:min(100%,calc((100svh - 200px) * 1.3333),860px);min-width:min(100%,300px);background:var(--beige);border-radius:16px 16px 10px 10px;padding:clamp(10px,2.2vw,22px) clamp(10px,2.2vw,22px) 0;box-shadow:inset 0 2px 0 #f4ecd8,inset 0 -3px 0 var(--beige2)}
-.glass{background:#000;border-radius:12px;padding:clamp(4px,1vw,10px);box-shadow:inset 0 0 0 2px #6e6652}
+.glass{background:#2a2418;border-radius:12px;padding:clamp(4px,1vw,10px);box-shadow:inset 0 0 0 2px #6e6652}
 canvas{display:block;width:100%;aspect-ratio:4/3;image-rendering:pixelated;image-rendering:crisp-edges;touch-action:none;border-radius:4px;cursor:pointer;background:#000}
 .chin{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 4px 11px;color:#6e6450;font:8px/1.4 "Press Start 2P",monospace;direction:ltr;flex-wrap:wrap}
 .led{width:8px;height:8px;border-radius:50%;background:#3dff6a;display:inline-block;margin-right:7px;vertical-align:-1px}
@@ -84,7 +84,7 @@ canvas{display:block;width:100%;aspect-ratio:4/3;image-rendering:pixelated;image
   </div>
 
   <section class="help">
-    <div class="card"><h2>الهدف</h2><p>اطلع من الأرض لجوه البحر المظلم وارسم خط، وارجع للأرض تاني. الجزء اللي مفيهوش كور بيتقفل وبتنكشف الصورة اللي تحته. اقفل 75% وتعدّي المرحلة.</p></div>
+    <div class="card"><h2>الهدف</h2><p>اطلع من الأرض لجوه البحر وارسم خط، وارجع للأرض تاني. الجزء اللي مفيهوش كور بيتقفل وبتنكشف الصورة اللي تحته. اقفل 75% وتعدّي المرحلة.</p></div>
     <div class="card"><h2>الأعداء</h2><p><span class="sw" style="background:#d02c4c"></span>الكور الحمرا بتتنطط في البحر، ولو لمست خطك وانت بترسم بتخسر روح. <span class="sw" style="background:#1e9a5a"></span>المكعب الأخضر بيمشي على الأرض، فماتخليهوش يلمسك.</p></div>
     <div class="card"><h2>على الموبايل</h2><p>اسحب صباعك على الشاشة في أي اتجاه، أو استخدم الأسهم اللي تحتها. وماتعديش على خطك نفسه وانت في البحر.</p></div>
   </section>
@@ -168,10 +168,11 @@ const PV=[0,1,2].map(k=>{const a=new Uint8Array(N);for(let y=0;y<FH;y++)for(let 
   a[y*W+x]=v&255;}return a;});
 let pv=PV[0];
 const pal=new Uint32Array(256),palD=new Uint32Array(256);
+const SEA=[['#bfe4ec','#93c4d0'],['#c6ead6','#98c8ae'],['#cdd8f2','#a2b0d6']].map(p=>p.map(h=>{const n=parseInt(h.slice(1),16);return RGB(n>>16,n>>8&255,n&255)}));let sea=SEA[0];
 const THEMES=[['#02101e','#0a3a5a','#5ad0e0'],['#021a16','#0a4a3e','#6ae0b0'],['#040a24','#123a7a','#7ab8ff']];
 function mkPal(k){const [a,b,c]=THEMES[k].map(h=>{const n=parseInt(h.slice(1),16);return[n>>16,n>>8&255,n&255]});
   for(let i=0;i<256;i++){const t=(Math.sin(i/256*Math.PI*2)+1)/2;let r=a[0]+(b[0]-a[0])*t,g=a[1]+(b[1]-a[1])*t,bl=a[2]+(b[2]-a[2])*t;
-    if((i&63)<3){r=r*.5+c[0]*.5;g=g*.5+c[1]*.5;bl=bl*.5+c[2]*.5;}pal[i]=RGB(r|0,g|0,bl|0);palD[i]=RGB(r*.45|0,g*.45|0,bl*.45|0);}pv=PV[k];}
+    if((i&63)<3){r=r*.5+c[0]*.5;g=g*.5+c[1]*.5;bl=bl*.5+c[2]*.5;}pal[i]=RGB(r|0,g|0,bl|0);palD[i]=RGB(r*.45|0,g*.45|0,bl*.45|0);}pv=PV[k];sea=SEA[k];}
 
 /* ---------- sprites ---------- */
 function sprite(w,h,fn){const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');const id=g.createImageData(w,h);const d=new Uint32Array(id.data.buffer);
@@ -367,39 +368,39 @@ function update(dt){
 }
 
 /* ---------- drawing ---------- */
-function txt(s,x,y,c,al='left',sz=8){ctx.font=sz+'px '+FONT;ctx.textAlign=al;ctx.textBaseline='top';ctx.fillStyle='#000';ctx.fillText(s,x+1,y+1);ctx.fillStyle=c;ctx.fillText(s,x,y);}
-function panel(x,y,w,h){ctx.fillStyle='#0e2636';ctx.fillRect(x,y,w,h);ctx.fillStyle='#6ac0d8';ctx.fillRect(x,y,w,1);ctx.fillRect(x,y,1,h);
-  ctx.fillStyle='#030c14';ctx.fillRect(x,y+h-1,w,1);ctx.fillRect(x+w-1,y,1,h);ctx.strokeStyle='#20506a';ctx.lineWidth=1;ctx.strokeRect(x+3.5,y+3.5,w-7,h-7);}
+function txt(s,x,y,c,al='left',sz=8,sh=null){ctx.font=sz+'px '+FONT;ctx.textAlign=al;ctx.textBaseline='top';if(sh){ctx.fillStyle=sh;ctx.fillText(s,x+1,y+1);}ctx.fillStyle=c;ctx.fillText(s,x,y);}
+function panel(x,y,w,h){ctx.fillStyle='#f4f9fa';ctx.fillRect(x,y,w,h);ctx.fillStyle='#ffffff';ctx.fillRect(x,y,w,1);ctx.fillRect(x,y,1,h);
+  ctx.fillStyle='#7a98a4';ctx.fillRect(x,y+h-1,w,1);ctx.fillRect(x+w-1,y,1,h);ctx.strokeStyle='#b8d0d8';ctx.lineWidth=1;ctx.strokeRect(x+3.5,y+3.5,w-7,h-7);}
 const blink=()=>((frameT/450)|0)%2===0;
 function spr(s,e,a){const x=(e.ox+(e.x-e.ox)*a)*4+2,y=(e.oy+(e.y-e.oy)*a)*4+2+TOP;ctx.drawImage(s,Math.round(x-3),Math.round(y-3));}
 function drawHUD(){
-  ctx.fillStyle='#2e4a5e';ctx.fillRect(0,0,W,16);ctx.fillStyle='#7fb0c8';ctx.fillRect(0,0,W,1);ctx.fillStyle='#08161e';ctx.fillRect(0,15,W,1);
-  txt('L'+level,4,4,'#ffe27a');txt(String(score).padStart(6,'0'),32,4,'#ffffff');
+  ctx.fillStyle='#d6e6eb';ctx.fillRect(0,0,W,16);ctx.fillStyle='#ffffff';ctx.fillRect(0,0,W,1);ctx.fillStyle='#8aa6b0';ctx.fillRect(0,15,W,1);
+  txt('L'+level,4,4,'#a85a00');txt(String(score).padStart(6,'0'),32,4,'#1c2f38');
   for(let i=0;i<Math.min(lives,5);i++)ctx.drawImage(sHeart,88+i*9,5);
-  ctx.fillStyle='#08161e';ctx.fillRect(140,4,118,8);ctx.fillStyle='#7fb0c8';ctx.fillRect(140,12,118,1);ctx.fillRect(258,4,1,9);
+  ctx.fillStyle='#ffffff';ctx.fillRect(140,4,118,8);ctx.fillStyle='#8aa6b0';ctx.fillRect(140,12,118,1);ctx.fillRect(258,4,1,9);
   const w=Math.round(Math.min(1,pct/75)*116);ctx.fillStyle='#2fb866';ctx.fillRect(141,5,w,6);ctx.fillStyle='#7af0a0';ctx.fillRect(141,5,w,2);
-  txt(pct+'%',264,4,pct>=75?'#7af0a0':'#ffffff');
+  txt(pct+'%',264,4,pct>=75?'#1a8a4a':'#1c2f38');
 }
 function drawTitle(){
   const s=((frameT/4500)|0)%3;ctx.drawImage(scenes[s],0,0);
-  ctx.fillStyle='rgba(2,14,26,.62)';ctx.fillRect(0,30,W,82);
+  ctx.fillStyle='rgba(240,248,250,.86)';ctx.fillRect(0,30,W,82);
   ctx.font='24px '+FONT;ctx.textAlign='center';ctx.textBaseline='top';ctx.fillStyle='#5a1a08';ctx.fillText('SANDLINE',162,44);
   ctx.fillStyle='#ffb43a';ctx.fillText('SANDLINE',160,42);ctx.save();ctx.beginPath();ctx.rect(0,42,W,11);ctx.clip();ctx.fillStyle='#fff2a0';ctx.fillText('SANDLINE',160,42);ctx.restore();
-  txt('AN AREA-GRABBING ADVENTURE',160,76,'#ffffff','center');
-  if(blink())txt('PRESS ENTER OR TAP',160,94,'#7af0a0','center');
-  ctx.fillStyle='#2e4a5e';ctx.fillRect(0,FH,W,16);ctx.fillStyle='#7fb0c8';ctx.fillRect(0,FH,W,1);
-  txt('HI '+String(hi).padStart(6,'0'),6,FH+5,'#ffe27a');txt('VGA 256',314,FH+5,'#ffffff','right');
+  txt('AN AREA-GRABBING ADVENTURE',160,76,'#1c2f38','center');
+  if(blink())txt('PRESS ENTER OR TAP',160,94,'#1a8a4a','center');
+  ctx.fillStyle='#d6e6eb';ctx.fillRect(0,FH,W,16);ctx.fillStyle='#ffffff';ctx.fillRect(0,FH,W,1);
+  txt('HI '+String(hi).padStart(6,'0'),6,FH+5,'#a85a00');txt('VGA 256',314,FH+5,'#1c2f38','right');
 }
 function render(){
   ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
   if(state==='title'){drawTitle();return;}
   const sx=shake?Math.round(Math.random()*shake-shake/2):0,sy=shake?Math.round(Math.random()*shake-shake/2):0;
   const t=(frameT/30)|0;
-  for(let i=0;i<N;i++){const s=stat[i];out[i]=s?s:(shd[i]?palD:pal)[(pv[i]+t)&255];}
+  const sL=sea[0],sD=sea[1];for(let i=0;i<N;i++){const s=stat[i];out[i]=s?s:(shd[i]?sD:sL);}
   ctx.putImageData(img,sx,TOP+sy);
   ctx.save();ctx.translate(sx,sy);
   const ph=(frameT/60)|0;
-  for(let k=0;k<trail.length;k++){const i=trail[k];ctx.fillStyle=((k+ph)&3)<2?'#ffe45a':'#ff8a1a';ctx.fillRect(i%GW*4,((i/GW)|0)*4+TOP,4,4);}
+  for(let k=0;k<trail.length;k++){const i=trail[k];ctx.fillStyle=((k+ph)&3)<2?'#ff8a1a':'#c83a1a';ctx.fillRect(i%GW*4,((i/GW)|0)*4+TOP,4,4);}
   for(const f of flashes){const a=1-f.t/450;ctx.fillStyle='rgba(255,248,220,'+(a*.8).toFixed(2)+')';for(const i of f.cells)ctx.fillRect(i%GW*4,((i/GW)|0)*4+TOP,4,4);}
   if(state!=='clear'){
     const ab=bAcc/bInt,al=lAcc/lInt,ap=pAcc/pInt;
@@ -408,14 +409,14 @@ function render(){
     if((state==='play'||state==='paused')&&!(inv>0&&((frameT/90|0)&1)))spr(sPlayer,P,state==='play'?ap:1);
   }
   for(const p of parts){ctx.fillStyle=p.c;ctx.fillRect(p.x|0,p.y|0,1,1);}
-  for(const p of pops)txt(p.txt,Math.max(20,Math.min(300,p.x)),Math.max(TOP+2,p.y-10-p.t/30),'#ffe27a','center');
+  for(const p of pops)txt(p.txt,Math.max(20,Math.min(300,p.x)),Math.max(TOP+2,p.y-10-p.t/30),'#a85a00','center');
   ctx.restore();
   drawHUD();
-  if(state==='play'&&banner>0){panel(110,88,100,24);txt('STAGE '+level,160,96,'#ffe27a','center');}
-  if(state==='paused'){panel(100,84,120,32);txt('PAUSED',160,96,'#ffe27a','center');}
-  if(state==='clear'){panel(64,72,192,56);txt('STAGE CLEAR!',160,82,'#7af0a0','center');txt(bonusTxt,160,98,'#ffe27a','center');txt(pct+'% CLAIMED',160,112,'#ffffff','center');}
-  if(state==='over'){panel(56,62,208,78);txt('GAME OVER',160,72,'#ff5a6a','center');txt('SCORE '+String(score).padStart(6,'0'),160,90,'#ffffff','center');
-    txt('HI    '+String(hi).padStart(6,'0'),160,104,'#ffe27a','center');if(blink())txt('ENTER OR TAP',160,122,'#7af0a0','center');}
+  if(state==='play'&&banner>0){panel(110,88,100,24);txt('STAGE '+level,160,96,'#a85a00','center');}
+  if(state==='paused'){panel(100,84,120,32);txt('PAUSED',160,96,'#a85a00','center');}
+  if(state==='clear'){panel(64,72,192,56);txt('STAGE CLEAR!',160,82,'#1a8a4a','center');txt(bonusTxt,160,98,'#a85a00','center');txt(pct+'% CLAIMED',160,112,'#1c2f38','center');}
+  if(state==='over'){panel(56,62,208,78);txt('GAME OVER',160,72,'#c8283c','center');txt('SCORE '+String(score).padStart(6,'0'),160,90,'#1c2f38','center');
+    txt('HI    '+String(hi).padStart(6,'0'),160,104,'#a85a00','center');if(blink())txt('ENTER OR TAP',160,122,'#1a8a4a','center');}
 }
 
 /* ---------- input ---------- */
