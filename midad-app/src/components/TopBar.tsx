@@ -41,7 +41,7 @@ export function TopBar({
           ) : (
             <img
               src={`${import.meta.env.BASE_URL}mishkat-story-icon.png`}
-              alt="شعار مداد . كلمات"
+              alt="شعار مشكاة"
               referrerPolicy="no-referrer"
               onError={() => setLogoFailed(true)}
               className="w-9 h-9 shrink-0 drop-shadow-[0_4px_12px_rgba(233,207,140,0.28)]"
