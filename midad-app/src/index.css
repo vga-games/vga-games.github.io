@@ -1,0 +1,129 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    color-scheme: dark;
+    --mk-bg: #042328;
+    --mk-navy: #0a3d43;
+    --mk-card: rgba(12, 84, 90, 0.72);
+    --mk-line: rgba(212, 175, 95, 0.4);
+    --mk-gold: #e9cf8c;
+    --mk-gold2: #c99a45;
+    --mk-ink: #f3ead3;
+    --mk-mut: #b9b3a2;
+    --font-display: "Amiri", Georgia, serif;
+    --font-body: "Tajawal", sans-serif;
+    --font-mono: "JetBrains Mono", monospace;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    background-color: var(--mk-bg);
+    color: var(--mk-ink);
+    font-family: var(--font-body);
+  }
+
+  body {
+    min-height: 100vh;
+    background: radial-gradient(
+      ellipse at 50% -10%,
+      #1d8a8c 0%,
+      #0a3d43 40%,
+      #042328 85%
+    ) fixed #042328;
+    color: var(--mk-ink);
+    font-family: var(--font-body);
+  }
+
+  h1,
+  h2,
+  h3,
+  .font-display {
+    font-family: var(--font-display);
+  }
+
+  .font-mono-nums {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  select option {
+    background-color: #05292e;
+    color: #f3ead3;
+  }
+}
+
+.mk-surface {
+  background: rgba(12, 84, 90, 0.72);
+  border: 1px solid rgba(212, 175, 95, 0.4);
+}
+
+.mk-sector-emerald {
+  background: rgba(7, 56, 48, 0.84);
+  border: 1px solid rgba(52, 211, 153, 0.4);
+}
+
+.mk-sector-amber {
+  background: rgba(46, 35, 14, 0.86);
+  border: 1px solid rgba(251, 191, 36, 0.44);
+}
+
+.mk-sector-teal {
+  background: rgba(8, 66, 76, 0.84);
+  border: 1px solid rgba(45, 212, 191, 0.4);
+}
+
+.mk-sector-cyan {
+  background: rgba(10, 52, 74, 0.86);
+  border: 1px solid rgba(34, 211, 238, 0.4);
+}
+
+.mk-sector-indigo {
+  background: rgba(20, 34, 66, 0.84);
+  border: 1px solid rgba(96, 165, 250, 0.4);
+}
+
+.mk-sector-violet {
+  background: rgba(35, 25, 62, 0.84);
+  border: 1px solid rgba(167, 139, 250, 0.4);
+}
+
+.mk-sector-ruby {
+  background: rgba(52, 20, 38, 0.84);
+  border: 1px solid rgba(251, 113, 133, 0.4);
+}
+
+.mk-sector-jade {
+  background: rgba(13, 52, 36, 0.84);
+  border: 1px solid rgba(52, 211, 153, 0.42);
+}
+
+.mk-sector-sapphire {
+  background: rgba(14, 42, 72, 0.84);
+  border: 1px solid rgba(56, 189, 248, 0.4);
+}
+
+.mk-sector-ochre {
+  background: rgba(42, 44, 18, 0.84);
+  border: 1px solid rgba(234, 179, 8, 0.4);
+}
+
+.mk-sector-bronze {
+  background: rgba(50, 32, 20, 0.84);
+  border: 1px solid rgba(251, 146, 60, 0.4);
+}
+
+.mk-header {
+  background: rgba(3, 30, 34, 0.82);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid rgba(212, 175, 95, 0.4);
+}
+
+.mk-gold-btn {
+  background: linear-gradient(135deg, #e9cf8c, #c99a45);
+  color: #14202a;
+}
+
+.mk-gold-btn:hover:not(:disabled) {
+  filter: brightness(1.06);
+}
