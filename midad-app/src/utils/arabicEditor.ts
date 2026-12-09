@@ -424,7 +424,7 @@ export async function extractTextFromDocumentFile(file: File): Promise<string> {
 }
 
 export function downloadPlainText(text: string, baseTitle: string, ext: string): void {
-  const safeName = (baseTitle.trim() || "مِداد").replace(/[\\/:*?"<>|]/g, "_");
+  const safeName = (baseTitle.trim() || "مداد").replace(/[\\/:*?"<>|]/g, "_");
   const url = URL.createObjectURL(new Blob([text], { type: "text/plain;charset=utf-8" }));
   const link = document.createElement("a");
   link.href = url;

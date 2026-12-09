@@ -48,7 +48,7 @@ export function PWAInstallBanner() {
             </div>
             <div>
               <h2 className="font-display text-base sm:text-lg font-bold text-emerald-300">
-                تثبيت تطبيق مِداد · مشكاة على أندرويد وآيفون والحاسب
+                تثبيت تطبيق مداد . كلمات على أندرويد وآيفون والحاسب
               </h2>
               <p className="text-xs text-[#b9b3a2] mt-0.5 leading-relaxed">
                 {currentUrl ? (
@@ -167,7 +167,7 @@ export function PWAInstallBanner() {
                 <ol className="list-decimal list-inside space-y-1 text-[#b9b3a2]">
                   <li>افتح رابط التطبيق المباشر (بعد النشر عبر Publish) في Chrome أو Edge.</li>
                   <li>من قائمة المتصفح (⋮) اختر «حفظ ومشاركة» ← «إنشاء اختصار» أو «تثبيت التطبيق».</li>
-                  <li>سينزل الاختصار على سطح المكتب بأيقونة مِداد · مشكاة الذهبية.</li>
+                  <li>سينزل الاختصار على سطح المكتب بأيقونة مداد . كلمات الذهبية.</li>
                 </ol>
                 <div className="flex flex-wrap gap-2 mt-3">
                   <a

@@ -1147,12 +1147,12 @@ export default function App() {
                 className="w-16 h-16 rounded-xl border border-[#d4af5f]/60 bg-[#0a3d43] text-[#e9cf8c] flex items-center justify-center font-display text-2xl font-bold shrink-0"
                 aria-hidden="true"
               >
-                مشكاة
+                مداد
               </div>
             ) : (
               <img
                 src={`${import.meta.env.BASE_URL}mishkat-story-icon.png`}
-                alt="شعار مِداد مشكاة"
+                alt="شعار مداد . كلمات"
                 referrerPolicy="no-referrer"
                 onError={() => setHeroLogoFailed(true)}
                 className="w-16 h-16 sm:w-20 sm:h-20 shrink-0 drop-shadow-[0_10px_30px_rgba(233,207,140,0.25)]"
@@ -1160,14 +1160,11 @@ export default function App() {
             )}
 
             <div>
-              <p className="text-xs sm:text-sm font-medium text-[#e9cf8c] tracking-wide mb-1">
-                من تطبيقات مشكاة للقرآن والبرمجيات النافعة
-              </p>
               <h1
                 className="font-display text-3xl sm:text-4xl font-bold text-[#e9cf8c] leading-tight"
                 style={{ textWrap: "balance" }}
               >
-                مِداد · مشكاة — استوديو القراءة والأصوات المتعددة
+                مداد . كلمات — استوديو القراءة والأصوات المتعددة
               </h1>
               <p className="mt-2 text-sm sm:text-base text-[#b9b3a2] leading-relaxed">
                 محرر تشكيل عربي، أصوات أطفال ونساء ورجال مع توجيه العمر والنبرة، حوار ثنائي بين صوتين، ومغيّر صوت محلي يعمل مجاناً على جهازك.
@@ -1854,7 +1851,7 @@ export default function App() {
       <footer className="border-t border-[#d4af5f]/30 bg-[#031e22]/85 mt-12">
         <div className="max-w-7xl mx-auto px-6 py-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#b9b3a2]">
           <span className="font-display text-sm text-[#e9cf8c]">
-            مِداد · من تطبيقات مشكاة — محرر التشكيل والأصوات المتعددة
+            مداد . كلمات — محرر التشكيل والأصوات المتعددة
           </span>
           <span>قابل للتثبيت على أندرويد وآيفون والحاسب · WAV ٢٤ كيلوهرتز</span>
         </div>
