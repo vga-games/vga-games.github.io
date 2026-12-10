@@ -33,9 +33,9 @@ h1{font-size:clamp(26px,4vw,34px);margin:0;line-height:1.1;color:var(--accent)}
 .tag{color:var(--mute);font-size:14px;margin:0}
 .home{color:var(--accent);font-size:15px;font-weight:700;text-decoration:none;width:100%}
 .home:hover{text-decoration:underline}
-.mon{width:min(100%,calc((100svh - 200px) * 1.3333),860px);min-width:min(100%,300px);background:var(--beige);border-radius:16px 16px 10px 10px;padding:clamp(10px,2.2vw,22px) clamp(10px,2.2vw,22px) 0;box-shadow:inset 0 2px 0 #f4ecd8,inset 0 -3px 0 var(--beige2)}
+.mon{width:min(100%,calc((100svh - 200px) * 1.6),860px);min-width:min(100%,300px);background:var(--beige);border-radius:16px 16px 10px 10px;padding:clamp(10px,2.2vw,22px) clamp(10px,2.2vw,22px) 0;box-shadow:inset 0 2px 0 #f4ecd8,inset 0 -3px 0 var(--beige2)}
 .glass{background:#2a2418;border-radius:12px;padding:clamp(4px,1vw,10px);box-shadow:inset 0 0 0 2px #6e6652}
-canvas{display:block;width:100%;aspect-ratio:4/3;image-rendering:pixelated;image-rendering:crisp-edges;touch-action:none;border-radius:4px;cursor:pointer;background:#000}
+canvas{display:block;width:100%;aspect-ratio:16/10;touch-action:none;border-radius:4px;cursor:pointer;background:#000}
 .chin{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 4px 11px;color:#6e6450;font:8px/1.4 "Press Start 2P",monospace;direction:ltr;flex-wrap:wrap}
 .led{width:8px;height:8px;border-radius:50%;background:#3dff6a;display:inline-block;margin-right:7px;vertical-align:-1px}
 .ctl{width:min(100%,860px);display:flex;gap:14px 22px;align-items:center;justify-content:center;flex-wrap:wrap}
@@ -60,13 +60,13 @@ canvas{display:block;width:100%;aspect-ratio:4/3;image-rendering:pixelated;image
 <div class="wrap" dir="rtl">
   <header>
     <h1>خط الرمال</h1>
-    <p class="tag">لعبة قفل مساحات بجرافيكس VGA بتاع 1995: شاشة 320×200 و256 لون</p>
+    <p class="tag">لعبة قفل مساحات على طريقة Xonix: اكشف صور مصر بجودة عالية</p>
     <a class="home" href="index.html">→ كل الألعاب</a>
   </header>
 
   <div class="mon">
-    <div class="glass"><canvas id="scr" dir="ltr" width="320" height="200" aria-label="شاشة اللعبة"></canvas></div>
-    <div class="chin"><span><span class="led"></span>SANDLINE VGA</span><span>MODE 13H · 320x200 · 256 COLORS</span></div>
+    <div class="glass"><canvas id="scr" dir="ltr" width="1600" height="1000" aria-label="شاشة اللعبة"></canvas></div>
+    <div class="chin"><span><span class="led"></span>SANDLINE</span><span>HD SCENES · 1600x1000</span></div>
   </div>
 
   <div class="ctl">
@@ -92,7 +92,7 @@ canvas{display:block;width:100%;aspect-ratio:4/3;image-rendering:pixelated;image
 
 <script>
 {
-const W=320,H=200,TOP=16,FH=184,GW=80,GH=46,N=W*FH;
+const K=5,W=320,H=200,TOP=16,FH=184,GW=80,GH=46,N=W*FH;
 const cv=document.getElementById('scr'),ctx=cv.getContext('2d');
 const FONT='"Press Start 2P",monospace';
 const BAY=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
@@ -157,32 +157,21 @@ function makeScene(k){
   return c;
 }
 const scenes=[0,1,2].map(makeScene);
-const sceneData=scenes.map(c=>new Uint32Array(c.getContext('2d').getImageData(0,0,W,FH).data.buffer));
+['giza','cairo','sinai'].forEach((n,k)=>{const im=new Image();im.onload=()=>{scenes[k]=im;if(k===sk)rebuild();};im.src='scenes/'+n+'.jpg';});
 
-/* ---------- plasma sea with palette cycling ---------- */
-/* one water pattern per scene: ripples, Nile waves, Red Sea caustics */
-const PV=[0,1,2].map(k=>{const a=new Uint8Array(N);for(let y=0;y<FH;y++)for(let x=0;x<W;x++){let v;
-  if(k===0)v=(Math.sin(Math.hypot(x-96,y-62)/5)+Math.sin(Math.hypot(x-232,y-128)/6)+2)*64;
-  else if(k===1)v=(Math.sin(y/6+2*Math.sin(x/23))+.5*Math.sin(x/11+y/17)+1.5)*85;
-  else v=(Math.sin(x/9+2*Math.sin(y/13))+Math.sin(y/8+2*Math.sin(x/15))+Math.sin((x-y)/19)+3)*42;
-  a[y*W+x]=v&255;}return a;});
-let pv=PV[0];
-const pal=new Uint32Array(256),palD=new Uint32Array(256);
-const SEA=[['#bfe4ec','#93c4d0'],['#c6ead6','#98c8ae'],['#cdd8f2','#a2b0d6']].map(p=>p.map(h=>{const n=parseInt(h.slice(1),16);return RGB(n>>16,n>>8&255,n&255)}));let sea=SEA[0];
-const THEMES=[['#02101e','#0a3a5a','#5ad0e0'],['#021a16','#0a4a3e','#6ae0b0'],['#040a24','#123a7a','#7ab8ff']];
-function mkPal(k){const [a,b,c]=THEMES[k].map(h=>{const n=parseInt(h.slice(1),16);return[n>>16,n>>8&255,n&255]});
-  for(let i=0;i<256;i++){const t=(Math.sin(i/256*Math.PI*2)+1)/2;let r=a[0]+(b[0]-a[0])*t,g=a[1]+(b[1]-a[1])*t,bl=a[2]+(b[2]-a[2])*t;
-    if((i&63)<3){r=r*.5+c[0]*.5;g=g*.5+c[1]*.5;bl=bl*.5+c[2]*.5;}pal[i]=RGB(r|0,g|0,bl|0);palD[i]=RGB(r*.45|0,g*.45|0,bl*.45|0);}pv=PV[k];sea=SEA[k];}
+/* one plain light sea per scene: [water, shade under the shore] */
+const SEA=[['#bfe4ec','#93c4d0'],['#c6ead6','#98c8ae'],['#cdd8f2','#a2b0d6']];let sea=SEA[0];
+const mkPal=k=>{sea=SEA[k];};
 
 /* ---------- sprites ---------- */
 function sprite(w,h,fn){const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');const id=g.createImageData(w,h);const d=new Uint32Array(id.data.buffer);
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){const v=fn(x,y);if(v)d[y*w+x]=HX(v);}g.putImageData(id,0,0);return c;}
-const SB=['#2a0414','#7a1030','#d02c4c','#ff7a78','#fff0e0'];
-const sBall=sprite(7,7,(x,y)=>{const dx=(x-3)/3.4,dy=(y-3)/3.4,r=dx*dx+dy*dy;if(r>1)return 0;if(r>.7)return SB[0];const nz=Math.sqrt(1-r);
-  const l=(-.45*dx-.55*dy+.7*nz)*3.8+BAY[(y&3)*4+(x&3)]/16-.4;return SB[Math.max(1,Math.min(4,Math.floor(l)))];});
-const lander=c=>sprite(7,7,(x,y)=>{if(x===0||y===0||x===6||y===6)return '#06140c';if(x===1||y===1)return c[2];if(x===5||y===5)return c[0];return x===3&&y===3?c[3]:c[1];});
-const sLand=[lander(['#0c4a2a','#1e9a5a','#7af0a0','#e0ffe8']),lander(['#0c4a2a','#2ab86c','#b0ffc8','#ffffff'])];
-const sPlayer=sprite(7,7,(x,y)=>{const m=Math.abs(x-3)+Math.abs(y-3);if(m>3)return 0;if(m===3)return '#101018';if(m===2)return x+y<6?'#ffffff':'#7a8aa0';return m===0?'#e0fbff':'#3ae0ff';});
+const hd=fn=>{const c=document.createElement('canvas');c.width=c.height=18*K;const g=c.getContext('2d');g.scale(K,K);g.translate(9,9);g.lineJoin='round';fn(g);return c;};
+const disc=(g,x,y,r,f)=>{g.fillStyle=f;g.beginPath();g.arc(x,y,r,0,7);g.fill();};
+const sBall=hd(g=>{disc(g,.5,.9,4.2,'rgba(0,0,0,.25)');const r=g.createRadialGradient(-1.5,-1.8,.2,0,0,4.3);r.addColorStop(0,'#fff0e8');r.addColorStop(.25,'#ff6a72');r.addColorStop(.65,'#d02c4c');r.addColorStop(1,'#5a0a24');disc(g,0,0,4.2,r);});
+const lander=m=>hd(g=>{g.fillStyle='rgba(0,0,0,.3)';g.beginPath();g.roundRect(-3.6,-3.1,8,8,1.8);g.fill();const r=g.createLinearGradient(-4,-4,4,4);r.addColorStop(0,'#b0ffc8');r.addColorStop(.4,'#2ab86c');r.addColorStop(1,'#0c4a2a');g.fillStyle=r;g.strokeStyle='#06281a';g.lineWidth=.7;g.beginPath();g.roundRect(-4,-4,8,8,1.8);g.fill();g.stroke();disc(g,0,0,m?1.9:1.4,'#eaffef');});
+const sLand=[lander(0),lander(1)];
+const sPlayer=hd(g=>{const q=(r,f)=>{g.fillStyle=f;g.beginPath();g.moveTo(0,-r);g.lineTo(r,0);g.lineTo(0,r);g.lineTo(-r,0);g.fill();};q(5.4,'#101018');q(4.6,'#ffffff');q(3.5,'#1aa8e0');g.fillStyle='#7ae8ff';g.beginPath();g.moveTo(0,-3.5);g.lineTo(-3.5,0);g.lineTo(0,0);g.fill();disc(g,0,0,1.2,'#fff');});
 const HEART=['.XX.XX.','XXXXXXX','XXXXXXX','.XXXXX.','..XXX..','...X...'];
 const sHeart=sprite(7,6,(x,y)=>HEART[y][x]==='X'?(y<2&&x<3?'#ffb0b0':'#ff3a5a'):0);
 
@@ -259,8 +248,7 @@ setInterval(schedMusic,25);
 
 /* ---------- game state ---------- */
 const grid=new Uint8Array(GW*GH);
-const stat=new Uint32Array(N),shd=new Uint8Array(N);
-const img=ctx.createImageData(W,FH),out=new Uint32Array(img.data.buffer);
+const field=document.createElement('canvas');field.width=W*K;field.height=FH*K;const fx=field.getContext('2d');
 let state='title',level=1,score=0,lives=3,hi=0,pct=0,sk=0;
 let P={x:40,y:0,ox:40,oy:0,dx:0,dy:0},want=null,trail=[],balls=[],landers=[];
 let pAcc=0,bAcc=0,lAcc=0,pInt=42,bInt=60,lInt=76,inv=0,timer=0,banner=0,shake=0,frameT=0,bonusTxt='';
@@ -272,12 +260,14 @@ const inB=(x,y)=>x>=0&&y>=0&&x<GW&&y<GH;
 const cell=(x,y)=>inB(x,y)?grid[y*GW+x]:1;
 
 function rebuild(){
-  const sd=sceneData[sk],HI=HX('#fff2c0'),LO=HX('#1a0c18');
-  for(let gy=0;gy<GH;gy++)for(let gx=0;gx<GW;gx++){
-    const c=grid[gy*GW+gx],up=cell(gx,gy-1)!==1,dn=cell(gx,gy+1)!==1,lf=cell(gx-1,gy)!==1,rt=cell(gx+1,gy)!==1,su=cell(gx,gy-1)===1,sl=cell(gx-1,gy)===1;
-    for(let py=0;py<4;py++)for(let px=0;px<4;px++){const i=(gy*4+py)*W+gx*4+px;
-      if(c===1){let v=sd[i];if((py===0&&up)||(px===0&&lf))v=HI;else if((py===3&&dn)||(px===3&&rt))v=LO;stat[i]=v;shd[i]=0;}
-      else{stat[i]=0;shd[i]=(py<2&&su)||(px<2&&sl)?1:0;}}}
+  const im=scenes[sk],C=4*K,ew=Math.round(K*.7),qx=(im.naturalWidth||im.width)/field.width,qy=(im.naturalHeight||im.height)/field.height;
+  fx.fillStyle=sea[0];fx.fillRect(0,0,field.width,field.height);
+  for(let y=0;y<GH;y++)for(let x=0;x<GW;){if(grid[idx(x,y)]!==1){x++;continue;}let e=x;while(e<GW&&grid[idx(e,y)]===1)e++;
+    fx.drawImage(im,x*C*qx,y*C*qy,(e-x)*C*qx,C*qy,x*C,y*C,(e-x)*C,C);x=e;}
+  for(let y=0;y<GH;y++)for(let x=0;x<GW;x++){const X=x*C,Y=y*C;
+    if(grid[idx(x,y)]===1){fx.fillStyle='rgba(255,246,214,.95)';if(cell(x,y-1)!==1)fx.fillRect(X,Y,C,ew);if(cell(x-1,y)!==1)fx.fillRect(X,Y,ew,C);
+      fx.fillStyle='rgba(26,12,24,.8)';if(cell(x,y+1)!==1)fx.fillRect(X,Y+C-ew,C,ew);if(cell(x+1,y)!==1)fx.fillRect(X+C-ew,Y,ew,C);}
+    else{fx.fillStyle=sea[1];if(cell(x,y-1)===1)fx.fillRect(X,Y,C,K);if(cell(x-1,y)===1)fx.fillRect(X,Y,K,C);}}
 }
 function calcPct(){let n=0;for(let y=2;y<GH-2;y++)for(let x=2;x<GW-2;x++)if(grid[idx(x,y)]===1)n++;pct=Math.floor(n/((GW-4)*(GH-4))*100);}
 
@@ -312,7 +302,7 @@ function capture(){
   flashes.push({cells:got,t:0});pops.push({x:P.x*4+2,y:P.y*4+TOP,txt:'+'+pts,t:0});
   rebuild();calcPct();arp(got.length>300?[523,659,784,1047,1319]:[523,659,784]);
   if(pct>=75){const bonus=(pct-75)*250+500*level;score+=bonus;bonusTxt='BONUS +'+bonus;saveHi();
-    state='clear';timer=3400;grid.fill(1);rebuild();sfxClear();}
+    state='clear';timer=6000;grid.fill(1);rebuild();sfxClear();}
 }
 function stepPlayer(){
   const inSea=trail.length>0;
@@ -372,7 +362,7 @@ function txt(s,x,y,c,al='left',sz=8,sh=null){ctx.font=sz+'px '+FONT;ctx.textAlig
 function panel(x,y,w,h){ctx.fillStyle='#f4f9fa';ctx.fillRect(x,y,w,h);ctx.fillStyle='#ffffff';ctx.fillRect(x,y,w,1);ctx.fillRect(x,y,1,h);
   ctx.fillStyle='#7a98a4';ctx.fillRect(x,y+h-1,w,1);ctx.fillRect(x+w-1,y,1,h);ctx.strokeStyle='#b8d0d8';ctx.lineWidth=1;ctx.strokeRect(x+3.5,y+3.5,w-7,h-7);}
 const blink=()=>((frameT/450)|0)%2===0;
-function spr(s,e,a){const x=(e.ox+(e.x-e.ox)*a)*4+2,y=(e.oy+(e.y-e.oy)*a)*4+2+TOP;ctx.drawImage(s,Math.round(x-3),Math.round(y-3));}
+function spr(s,e,a){const x=(e.ox+(e.x-e.ox)*a)*4+2,y=(e.oy+(e.y-e.oy)*a)*4+2+TOP;ctx.drawImage(s,x-9,y-9,18,18);}
 function drawHUD(){
   ctx.fillStyle='#d6e6eb';ctx.fillRect(0,0,W,16);ctx.fillStyle='#ffffff';ctx.fillRect(0,0,W,1);ctx.fillStyle='#8aa6b0';ctx.fillRect(0,15,W,1);
   txt('L'+level,4,4,'#a85a00');txt(String(score).padStart(6,'0'),32,4,'#1c2f38');
@@ -381,23 +371,22 @@ function drawHUD(){
   const w=Math.round(Math.min(1,pct/75)*116);ctx.fillStyle='#2fb866';ctx.fillRect(141,5,w,6);ctx.fillStyle='#7af0a0';ctx.fillRect(141,5,w,2);
   txt(pct+'%',264,4,pct>=75?'#1a8a4a':'#1c2f38');
 }
+function outlined(t,x,y,sz,f){ctx.font=sz+'px '+FONT;ctx.textAlign='center';ctx.textBaseline='top';ctx.lineJoin='round';ctx.lineWidth=sz/4;ctx.strokeStyle='#1c0f24';ctx.strokeText(t,x,y);ctx.fillStyle=f;ctx.fillText(t,x,y);}
+/* demo: the pictures fill the screen, drift slowly and fade into each other */
 function drawTitle(){
-  const s=((frameT/4500)|0)%3;ctx.drawImage(scenes[s],0,0);
-  ctx.fillStyle='rgba(240,248,250,.86)';ctx.fillRect(0,30,W,82);
-  ctx.font='24px '+FONT;ctx.textAlign='center';ctx.textBaseline='top';ctx.fillStyle='#5a1a08';ctx.fillText('SANDLINE',162,44);
-  ctx.fillStyle='#ffb43a';ctx.fillText('SANDLINE',160,42);ctx.save();ctx.beginPath();ctx.rect(0,42,W,11);ctx.clip();ctx.fillStyle='#fff2a0';ctx.fillText('SANDLINE',160,42);ctx.restore();
-  txt('AN AREA-GRABBING ADVENTURE',160,76,'#1c2f38','center');
-  if(blink())txt('PRESS ENTER OR TAP',160,94,'#1a8a4a','center');
-  ctx.fillStyle='#d6e6eb';ctx.fillRect(0,FH,W,16);ctx.fillStyle='#ffffff';ctx.fillRect(0,FH,W,1);
-  txt('HI '+String(hi).padStart(6,'0'),6,FH+5,'#a85a00');txt('VGA 256',314,FH+5,'#1c2f38','right');
+  const P=6000,n=(frameT/P)|0,q=frameT%P;
+  const pic=(k,t,a)=>{const z=1.02+.07*t/P,w=W*z,h=H*z,im=scenes[k%3],iw=im.naturalWidth||im.width,ih=im.naturalHeight||im.height,cw=ih*W/H;ctx.globalAlpha=a;ctx.drawImage(im,(iw-cw)/2,0,cw,ih,(W-w)*(k%2?.2:.8),(H-h)/2,w,h);ctx.globalAlpha=1;};
+  pic(n,q,1);if(q>P-1000)pic(n+1,q-P,Math.min(1,(q-P+1000)/1000));
+  const lg=ctx.createLinearGradient(0,10,0,36);lg.addColorStop(0,'#fff6b8');lg.addColorStop(.5,'#ffc24a');lg.addColorStop(1,'#ff8a2a');outlined('SANDLINE',160,14,24,lg);
+  if(blink())outlined('PRESS ENTER OR TAP',160,170,8,'#ffffff');
+  outlined('HI '+String(hi).padStart(6,'0'),160,186,8,'#ffe27a');
 }
 function render(){
-  ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
+  ctx.setTransform(K,0,0,K,0,0);ctx.imageSmoothingQuality='high';ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
   if(state==='title'){drawTitle();return;}
   const sx=shake?Math.round(Math.random()*shake-shake/2):0,sy=shake?Math.round(Math.random()*shake-shake/2):0;
   const t=(frameT/30)|0;
-  const sL=sea[0],sD=sea[1];for(let i=0;i<N;i++){const s=stat[i];out[i]=s?s:(shd[i]?sD:sL);}
-  ctx.putImageData(img,sx,TOP+sy);
+  ctx.drawImage(field,sx,TOP+sy,W,FH);
   ctx.save();ctx.translate(sx,sy);
   const ph=(frameT/60)|0;
   for(let k=0;k<trail.length;k++){const i=trail[k];ctx.fillStyle=((k+ph)&3)<2?'#ff8a1a':'#c83a1a';ctx.fillRect(i%GW*4,((i/GW)|0)*4+TOP,4,4);}
@@ -414,7 +403,7 @@ function render(){
   drawHUD();
   if(state==='play'&&banner>0){panel(110,88,100,24);txt('STAGE '+level,160,96,'#a85a00','center');}
   if(state==='paused'){panel(100,84,120,32);txt('PAUSED',160,96,'#a85a00','center');}
-  if(state==='clear'){panel(64,72,192,56);txt('STAGE CLEAR!',160,82,'#1a8a4a','center');txt(bonusTxt,160,98,'#a85a00','center');txt(pct+'% CLAIMED',160,112,'#1c2f38','center');}
+  if(state==='clear'&&timer<5400){panel(8,180,304,18);txt('STAGE CLEAR!',14,185,'#1a8a4a');txt(pct+'%',160,185,'#1c2f38','center');txt(bonusTxt,306,185,'#a85a00','right');}
   if(state==='over'){panel(56,62,208,78);txt('GAME OVER',160,72,'#c8283c','center');txt('SCORE '+String(score).padStart(6,'0'),160,90,'#1c2f38','center');
     txt('HI    '+String(hi).padStart(6,'0'),160,104,'#a85a00','center');if(blink())txt('ENTER OR TAP',160,122,'#1a8a4a','center');}
 }
