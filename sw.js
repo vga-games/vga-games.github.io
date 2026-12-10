@@ -1,6 +1,6 @@
 // offline cache for the VGA game pack. Bump VERSION whenever any file changes.
-const VERSION='vga-pack-v5';
-const FILES=["./","index.html","sandline.html","wallbreaker.html","scarab.html","snake.html","invaders.html","scenes/giza.jpg","scenes/cairo.jpg","scenes/sinai.jpg","shared/retro.css","shared/arrows.css","shared/retro.js","manifest.webmanifest","icons/icon-180.png","icons/icon-192.png","icons/icon-512.png"];
+const VERSION='vga-pack-v6';
+const FILES=["./","index.html","sandline.html","wallbreaker.html","scarab.html","snake.html","invaders.html","scenes/giza.jpg","scenes/cairo.jpg","scenes/sinai.jpg","scenes/sky-night.jpg","scenes/sky-dusk.jpg","scenes/sky-aurora.jpg","shared/retro.css","shared/arrows.css","shared/retro.js","manifest.webmanifest","icons/icon-180.png","icons/icon-192.png","icons/icon-512.png"];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(VERSION).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()));});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==VERSION&&k!=='vga-fonts').map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
 self.addEventListener('fetch',e=>{
