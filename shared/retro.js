@@ -106,6 +106,6 @@ R.toggleMute=()=>{R.ensureAC();R.muted=!R.muted;R.sync();};
 R.toggleMusic=()=>{R.ensureAC();R.musicOn=!R.musicOn;try{localStorage.setItem('retro-music',R.musicOn?'1':'0')}catch(e){}R.sync();};
 R.bind=o=>{Object.assign(ui,o);if(ui.mute)ui.mute.addEventListener('click',R.toggleMute);if(ui.music)ui.music.addEventListener('click',R.toggleMusic);
   if(ui.start&&ui.primary)ui.start.addEventListener('click',()=>{R.ensureAC();ui.primary();});R.sync();};
-R.loop=(update,render)=>{let last=performance.now(),ls=null;const f=now=>{const dt=Math.min(50,now-last);last=now;update(dt);render();
+R.loop=(update,render)=>{let last=performance.now(),ls=null;const f=now=>{const dt=Math.max(0,Math.min(50,now-last));last=now;update(dt);render();
   if(ui.state){const s=ui.state();if(s!==ls){ls=s;R.sync();}}requestAnimationFrame(f);};requestAnimationFrame(f);};
 })();
