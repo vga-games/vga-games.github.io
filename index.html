@@ -37,7 +37,7 @@ a.key{display:inline-flex;align-items:center;justify-content:center;text-decorat
 <div class="wrap" dir="rtl">
   <header>
     <h1>علبة ألعاب VGA</h1>
-    <p class="tag">5 ألعاب كلاسيكية بجرافيكس 1995 وموسيقى AdLib، وبتشتغل على الموبايل والكمبيوتر</p>
+    <p class="tag">7 ألعاب كلاسيكية بموسيقى شرقية، وبتشتغل على الموبايل والكمبيوتر</p>
   </header>
 
   <div class="mon">
@@ -46,7 +46,6 @@ a.key{display:inline-flex;align-items:center;justify-content:center;text-decorat
   </div>
 
   <section class="games" id="games"></section>
-  <p class="soon">قريب: كاسحة الألغام، والضفدع اللي بيعدّي الطريق.</p>
 </div>
 
 <script src="shared/retro.js"></script>
@@ -64,11 +63,17 @@ const GAMES=[
    desc:'جعران بوش إيموجي أصفر بياكل حبات الدهب وبيهرب من 4 كائنات ملوّنة. الحبة البمبي بتقلب المطاردة عليهم، والفواكه بتديك فرص جديدة.',
    meta:['متاهة ومطاردة','فواكه وفرص جديدة','مقام الكرد'],info:['TYPE  MAZE CHASE','MUSIC KURD FM','PLAY  ARROWS/SWIPE']},
   {en:'COBRA OASIS',ar:'ثعبان الواحة',url:'snake.html',
-   desc:'كوبرا فيروزي بحلقات دهب في واحة مصرية، بياكل البلح ويطول. كل مرحلة ليها شكل حيطان جديد، وزهرة اللوتس والجعران الدهبي عليهم نقط زيادة.',
+   desc:'كوبرا فيروزي بحلقات دهب بياكل البلح ويطول في خمس جناين ملوّنة. زهرة اللوتس والجعران الدهبي عليهم نقط زيادة، وكل مرحلة تخلصها بفرصة جديدة.',
    meta:['الثعبان','5 أشكال حيطان','مقام الراست بربع التون'],info:['TYPE  SNAKE','MUSIC RAST FM','PLAY  ARROWS/SWIPE']},
   {en:'SKY SENTINEL',ar:'حارس السما',url:'invaders.html',
    desc:'صقر دهبي بيدافع عن بيت من موجات كائنات فضائية، تحت سما ليل وغروب وشفق. اضرب كور النار قبل ما توصل للبيت، والطبق الطاير بيديك قبة حماية.',
-   meta:['غزاة من الفضاء','موجات بتسرع','مقام الصبا بربع التون'],info:['TYPE  SHOOTER','MUSIC SABA FM','PLAY  ARROWS/SPACE']}];
+   meta:['غزاة من الفضاء','موجات بتسرع','مقام الصبا بربع التون'],info:['TYPE  SHOOTER','MUSIC SABA FM','PLAY  ARROWS/SPACE']},
+  {en:'FROG HOP',ar:'نطّة الضفدع',url:'frog.html',
+   desc:'عدّي الضفدع شارع زحمة بالميكروباصات والتكاتك، وبعده النيل على المراكب وجذوع النخل وورق اللوتس. املا الخمس بيوت وتعدّي المرحلة.',
+   meta:['عبور الطريق','شارع ونيل','مقام البياتي بربع التون'],info:['TYPE  ROAD CROSSING','MUSIC BAYATI FM','PLAY  ARROWS/SWIPE']},
+  {en:'MINESWEEPER',ar:'كاسحة الألغام',url:'mines.html',
+   desc:'احفر الرمل من غير ما تدوس على لغم. الأرقام بتدلّك، والأعلام بتحميك. تلات مستويات: سهل ووسط وصعب، ومسجّل أحسن وقت.',
+   meta:['تفكير وهدوء','3 مستويات','مقام النهاوند'],info:['TYPE  PUZZLE','MUSIC NAHAWAND FM','PLAY  TAP/CLICK']}];
 
 /* ---------- cards ---------- */
 const box=document.getElementById('games');
@@ -146,6 +151,16 @@ function preview(i,t){
     pg.fillStyle='#e8b868';for(const x of[22,72,122]){pg.beginPath();pg.moveTo(x,74);pg.lineTo(x-9,84);pg.lineTo(x+9,84);pg.fill();}
     const sy=86-((t*.12)%80);pg.fillStyle='#b0f8ff';pg.fillRect(Math.round(shipX)+5,Math.round(sy),1,4);
     pg.drawImage(sShipP,Math.round(shipX),89);}
+  else if(i===5){pg.fillStyle='#5fb83e';pg.fillRect(0,0,PW,10);pg.fillStyle='#2aa6e0';pg.fillRect(0,10,PW,34);pg.fillStyle='#e0b080';pg.fillRect(0,44,PW,10);pg.fillRect(0,90,PW,10);pg.fillStyle='#4c515e';pg.fillRect(0,54,PW,36);
+    pg.fillStyle='#e8e8e8';for(let x=0;x<PW;x+=16){pg.fillRect(x,65,9,1);pg.fillRect(x,77,9,1);}
+    for(const x of[16,64,112]){pg.fillStyle='#1c7fc4';pg.fillRect(x,2,32,8);pg.fillStyle='#2f9a42';pg.fillRect(x+8,4,16,4);pg.fillStyle='#ff8ac8';pg.fillRect(x+13,2,5,3);}
+    for(let k=0;k<3;k++){let x=((t*.03+k*72)%216)-40;pg.fillStyle='#8a5a2a';pg.fillRect(x,14,34,7);pg.fillStyle='#c98a4a';pg.fillRect(x,15,34,2);x=176-((t*.025+k*72)%216);pg.fillStyle='#1f8a44';pg.fillRect(x,32,30,7);pg.fillStyle='#6ad06a';pg.fillRect(x+2,33,8,3);pg.fillRect(x+14,33,8,3);
+      x=((t*.05+k*70)%210)-40;pg.fillStyle='#ffc81e';pg.fillRect(x,56,18,8);pg.fillStyle='#22262e';pg.fillRect(x+3,56,12,3);x=180-((t*.04+k*76)%228);pg.fillStyle='#f4f6f8';pg.fillRect(x,67,26,9);pg.fillStyle='#e0483a';pg.fillRect(x,72,26,2);pg.fillStyle='#2b4a5c';pg.fillRect(x+3,68,20,3);
+      x=((t*.035+k*74)%222)-40;pg.fillStyle='#6a9a80';pg.fillRect(x,81,22,6);pg.fillRect(x+5,79,12,3);pg.fillStyle='#111';pg.fillRect(x+3,86,4,3);pg.fillRect(x+15,86,4,3);}
+    const st=((t/520)|0)%9,hop=(t%520)<130?Math.sin((t%520)/130*Math.PI)*4:0,fy=93-st*11-hop,fx=80+Math.sin(st)*14;pg.fillStyle='#1a6a2a';pg.fillRect(fx-5,fy-1,10,7);pg.fillStyle='#5ada52';pg.fillRect(fx-4,fy-2,8,7);pg.fillStyle='#fff';pg.fillRect(fx-4,fy-4,3,3);pg.fillRect(fx+1,fy-4,3,3);pg.fillStyle='#111';pg.fillRect(fx-3,fy-4,1,2);pg.fillRect(fx+2,fy-4,1,2);}
+  else if(i===6){pg.fillStyle='#5a3d1c';pg.fillRect(0,0,PW,PH);const N=[0,0,1,9,1,0,0,0, 1,1,2,1,1,0,1,1, 9,1,0,0,0,0,1,9, 1,1,0,1,1,1,1,1, 0,0,0,1,9,1,0,0],C=['','#1f5fd8','#128a3e'],rev=((t/170)|0)%58;
+    for(let y=0;y<5;y++)for(let x=0;x<8;x++){const k=y*8+x,X=x*20+1,Y=y*20+1,open=(x*3+y*5)%40<rev&&N[k]!==9,f=N[k]===9&&rev>44;pg.fillStyle=open?((x+y)%2?'#efe2c6':'#f6ecd6'):'#e8b04a';pg.fillRect(X,Y,18,18);if(!open){pg.fillStyle='#ffe6a0';pg.fillRect(X,Y,18,2);pg.fillStyle='#a96a1c';pg.fillRect(X,Y+16,18,2);}
+      if(open&&N[k]){pg.font='10px '+R.FONT;pg.textAlign='center';pg.textBaseline='middle';pg.fillStyle=C[N[k]];pg.fillText(N[k],X+10,Y+10);}if(f){pg.fillStyle='#5a3a1c';pg.fillRect(X+6,Y+3,2,12);pg.fillStyle='#e8283e';pg.fillRect(X+8,Y+3,7,6);}}}
   else{pg.drawImage(mazeC,0,0);const pos=bounce(t*.03,8,144),right=((t*.03)%(272))<136,fr=((t/90)|0)%2;
     pg.fillStyle='#ffe7a0';for(let x=1;x<19;x++){const cx=x*8+3;if(right?cx>pos+4:cx<pos)pg.fillRect(cx,3*8+5,2,2);}
     for(const y of[1,7,10])for(let x=1;x<19;x++)if((MAZE[y]||'')[x]==='.')pg.fillRect(x*8+3,y*8+5,2,2);
@@ -159,10 +174,10 @@ function render(){
   ctx.fillStyle='#071821';ctx.fillRect(0,0,W,200);ctx.fillStyle='#0c2a36';for(let y=16;y<200;y+=8)for(let x=((y/8)%2)*4;x<W;x+=8)ctx.fillRect(x,y,1,1);
   R.hudBar();R.txt('VGA GAME PACK',6,4,'#ffe27a');R.txt('1995',314,4,'#ffffff','right');
   R.panel(6,22,132,110);
-  GAMES.forEach((g,i)=>{const y=27+i*17;if(i===sel){ctx.fillStyle="#1c5a6e";ctx.fillRect(11,y-2,122,15);ctx.fillStyle="#6ac0d8";ctx.fillRect(11,y-2,122,1);ctx.fillStyle="#030c14";ctx.fillRect(11,y+12,122,1);
+  GAMES.forEach((g,i)=>{const y=26+i*13;if(i===sel){ctx.fillStyle="#1c5a6e";ctx.fillRect(11,y-1,122,13);ctx.fillStyle="#6ac0d8";ctx.fillRect(11,y-1,122,1);ctx.fillStyle="#030c14";ctx.fillRect(11,y+11,122,1);
       if(R.blink(t))R.txt('>',14,y+2,'#ffe27a');}
     R.txt(g.en,26,y+2,i===sel?'#ffffff':'#7fb0c8');});
-  R.txt(GAMES.length+' GAMES',72,116,'#7fb0c8','center');
+  R.txt(GAMES.length+' GAMES',72,120,'#7fb0c8','center');
   R.panel(142,22,172,110);preview(sel,t);ctx.drawImage(pc,148,27);
   R.panel(6,136,308,60);GAMES[sel].info.forEach((s,k)=>R.txt(s,16,144+k*12,k?'#c8e8f0':'#ffe27a'));
   if(R.blink(t))R.txt('ENTER OR TAP TO PLAY',160,182,'#7af0e0','center');
@@ -175,7 +190,7 @@ addEventListener('keydown',e=>{const k=(e.key||'').toLowerCase();R.ensureAC();
   else if(k>='1'&&k<=String(GAMES.length)&&k.length===1)select(+k-1);
   else if(k==='m')R.toggleMute();});
 cv.addEventListener('pointerdown',e=>{R.ensureAC();const [x,y]=R.canvasXY(e);
-  if(x<140&&y>22&&y<112){const i=Math.floor((y-25)/17);if(i>=0&&i<GAMES.length){if(i===sel)go();else select(i);}return;}
+  if(x<140&&y>22&&y<118){const i=Math.floor((y-25)/13);if(i>=0&&i<GAMES.length){if(i===sel)go();else select(i);}return;}
   if(y>=136||x>=140)go();});
 R.loop(dt=>{t+=dt;},render);
 }

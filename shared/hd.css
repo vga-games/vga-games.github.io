@@ -1,0 +1,8 @@
+/* high-resolution look shared by the newer games: gold-framed screen on a deep night page */
+:root{--accent:#ffcf5a;--panel:#12283a;--line:#2a5068;--mute:#b5cbd8;--bg:#081a2a;--glow:#14506a}
+#scr{aspect-ratio:16/10;image-rendering:auto;border-radius:11px}
+.mon{width:min(100%,calc((100svh - 130px) * 1.6),1060px);background:linear-gradient(#1d4a60,#0c2233);border-radius:18px;padding:10px;box-shadow:inset 0 0 0 2px #c9962e,0 10px 40px rgba(0,0,0,.5)}
+.glass{padding:0;background:none;box-shadow:none}.chin{display:none}
+.wrap{gap:10px;padding-block:8px 36px}
+body{background:radial-gradient(ellipse 90% 70% at 50% 25%,var(--glow) 0,transparent 70%),var(--bg)}
+.btns{flex-direction:row;flex-wrap:wrap;justify-content:center}

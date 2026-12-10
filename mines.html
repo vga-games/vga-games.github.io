@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="ar">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#071821">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<title>كاسحة الألغام</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Cairo:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared/retro.css">
+<link rel="stylesheet" href="shared/hd.css">
+<style>
+/* VOICE occasion: a puzzle game
+   IDEA an archaeologist clears a field of golden sand tiles, flag by flag
+   PICTURE the board itself, as large as the screen allows
+   COLOUR golden sand on deep night blue, jewel-coloured numbers, red flags
+   LAYOUT level tabs and counters on top, board, dig/flag switch under the thumb, help */
+.game{width:min(100%,980px);background:linear-gradient(#1d4a60,#0c2233);border-radius:18px;padding:12px;box-shadow:inset 0 0 0 2px #c9962e,0 10px 40px rgba(0,0,0,.5);display:flex;flex-direction:column;gap:10px;align-items:center}
+.top{width:100%;display:flex;gap:8px;justify-content:space-between;align-items:center}
+.count{font:700 20px/1 Cairo,sans-serif;background:#081626;border-radius:12px;padding:12px 14px;display:flex;gap:8px;align-items:center;min-width:92px;justify-content:center;font-variant-numeric:tabular-nums}
+.count svg{width:22px;height:22px;flex:none}
+.face{width:58px;height:58px;border:0;border-radius:50%;background:none;padding:0;cursor:pointer}.face:active{transform:scale(.94)}.face svg{width:100%;height:100%;display:block}
+.tabs{display:flex;gap:6px;width:100%;justify-content:center}
+.tabs button{flex:1;max-width:170px;font:700 16px Cairo,sans-serif;color:#dcecf2;background:#0d2c3e;border:2px solid #2a5068;border-radius:11px;min-height:46px;cursor:pointer}
+.tabs button[aria-pressed=true]{background:#ffcf5a;border-color:#ffcf5a;color:#2a1a04}
+.face:focus-visible,.tabs button:focus-visible,.mode button:focus-visible,.c:focus-visible{outline:3px solid #7af0e0;outline-offset:1px;z-index:2}
+#board{display:grid;gap:2px;direction:ltr;background:#6b4a22;padding:5px;border-radius:12px;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;position:relative}
+.c{width:var(--s);height:var(--s);border:0;padding:0;margin:0;border-radius:calc(var(--s)*.18);cursor:pointer;position:relative;display:grid;place-items:center;font:700 calc(var(--s)*.62)/1 Cairo,sans-serif;background:linear-gradient(160deg,#ffe6a0,#f0bb52 60%,#d9983a);box-shadow:inset 0 2px 0 #fff3c8,inset 0 -3px 0 #a96a1c;color:#222}
+.c:nth-child(odd){background:linear-gradient(160deg,#ffdf90,#eab249 60%,#d19035)}
+@media(hover:hover){.c:not(.o):hover{filter:brightness(1.08)}}
+.c.o{background:#f6ecd6;box-shadow:inset 0 2px 3px rgba(110,70,20,.28);cursor:default}.c.o.alt{background:#efe2c6}
+.c svg{width:78%;height:78%;display:block;pointer-events:none}
+.c.boom{background:#ff5a4a!important}.c.mine{background:#d9c3a0}.c.bad::after{content:"";position:absolute;inset:18%;background:linear-gradient(45deg,transparent 44%,#e01e3a 44% 56%,transparent 56%),linear-gradient(-45deg,transparent 44%,#e01e3a 44% 56%,transparent 56%)}
+.n1{color:#1f5fd8}.n2{color:#128a3e}.n3{color:#d8243c}.n4{color:#6a2ac0}.n5{color:#b0561a}.n6{color:#0e8a96}.n7{color:#222}.n8{color:#8a1f6a}
+.c.pop{animation:pop .18s ease-out}@keyframes pop{from{transform:scale(.72)}}
+.mode{display:flex;gap:8px;width:min(100%,420px);direction:rtl}
+.mode button{flex:1;font:700 18px Cairo,sans-serif;min-height:56px;border-radius:13px;border:2px solid #2a5068;background:#0d2c3e;color:#dcecf2;cursor:pointer;display:flex;gap:10px;align-items:center;justify-content:center;touch-action:manipulation}
+.mode button svg{width:28px;height:28px}.mode button[aria-pressed=true]{background:#2a8fd8;border-color:#8ad0ff;color:#fff}
+#msg{min-height:30px;font-size:18px;font-weight:700;margin:0;text-align:center}
+.bit{position:absolute;width:9px;height:9px;border-radius:50%;pointer-events:none;animation:fly 1.1s ease-out forwards}@keyframes fly{to{transform:translate(var(--x),var(--y)) scale(.2);opacity:0}}
+@media(prefers-reduced-motion:reduce){.c.pop,.bit{animation:none}.bit{display:none}}
+</style>
+
+<div class="wrap" dir="rtl">
+  <header>
+    <h1>كاسحة الألغام</h1>
+    <p class="tag">نضّف الرمل من غير ما تدوس على لغم</p>
+    <a class="home" href="index.html">→ كل الألعاب</a>
+  </header>
+
+  <div class="game">
+    <div class="tabs" id="tabs"><button>سهل</button><button>وسط</button><button>صعب</button></div>
+    <div class="top">
+      <div class="count" title="الألغام الباقية"><svg viewBox="0 0 24 24" data-i="mine"></svg><span id="left">0</span></div>
+      <button class="face" id="face" aria-label="لعبة جديدة"></button>
+      <div class="count" title="الوقت"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="9" fill="#fff" stroke="#ffcf5a" stroke-width="2.4"/><path d="M12 8v5l3.4 2" fill="none" stroke="#1a2a3a" stroke-width="2.2" stroke-linecap="round"/><path d="M9.5 1.8h5" stroke="#ffcf5a" stroke-width="2.6" stroke-linecap="round"/></svg><span id="time">0</span></div>
+    </div>
+    <div id="board" role="grid" aria-label="ساحة الألغام"></div>
+    <p id="msg" aria-live="polite"></p>
+    <div class="mode" id="mode">
+      <button aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M14.5 3.5 20.5 9.500l-2 2-1.6-.4-5.4 5.400M4 14.500c0 3.6 2.4 6 6 6l3-4.5-4.5-4.500z" fill="#dfe8ee" stroke="#8a97a2" stroke-width="1.2" stroke-linejoin="round"/><path d="m11 13.5 6-6" stroke="#b0702a" stroke-width="3" stroke-linecap="round"/></svg>احفر</button>
+      <button aria-pressed="false"><svg viewBox="0 0 24 24" data-i="flag"></svg>علّم</button>
+    </div>
+    <div class="btns"><button class="key" id="bNew">لعبة جديدة</button><button class="key" id="bMute">الصوت: شغّال</button><button class="key" id="bMusic">الموسيقى: مقفولة</button></div>
+  </div>
+
+  <section class="help">
+    <div class="card"><h2>الهدف</h2><p>احفر كل المربعات اللي مفيهاش ألغام. الرقم بيقولك فيه كام لغم في التمن مربعات اللي حواليه. وأول حفرة دايمًا أمان.</p></div>
+    <div class="card"><h2>الأعلام</h2><p>لو متأكد إن المربع فيه لغم، علّمه: دوس عليه دوسة طويلة، أو اختار «علّم»، أو كليك يمين بالماوس. المربع المتعلّم ما بيتحفرش بالغلط.</p></div>
+    <div class="card"><h2>حركة سريعة</h2><p>لو علّمت كل الألغام اللي حوالين رقم، دوس على الرقم نفسه يفتح باقي المربعات اللي حواليه مرة واحدة. ولو علمت غلط، هتخسر.</p></div>
+  </section>
+</div>
+
+<script src="shared/retro.js"></script>
+<script>
+{
+const R=Retro,$=i=>document.getElementById(i),B=$('board');
+const ICON={
+  mine:'<circle cx="12" cy="13" r="7.6" fill="#2a2f3a"/><g stroke="#2a2f3a" stroke-width="2.2" stroke-linecap="round"><path d="M12 2.500v4M12 19.500v3M1.8 13h3M19.2 13h3M4.8 5.800l2.2 2.200M17 18l2.2 2.200M19.2 5.8 17 8M7 18l-2.2 2.2"/></g><circle cx="9.4" cy="10.4" r="2.1" fill="#fff" opacity=".85"/><circle cx="13.5" cy="14.5" r="1.8" fill="#ff5a4a"/>',
+  flag:'<path d="M7 2.500v19" stroke="#5a3a1c" stroke-width="2.4" stroke-linecap="round"/><path d="M7.6 3.200c4-1.6 6.4 1.8 12.4.2l-3 4.9 3 4.700c-6 1.6-8.4-1.8-12.4-.2z" fill="#e8283e" stroke="#9a1026" stroke-width="1"/><path d="M4.5 21.500h6.5" stroke="#5a3a1c" stroke-width="2.6" stroke-linecap="round"/>'};
+const svg=k=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+ICON[k]+'</svg>';
+document.querySelectorAll('svg[data-i]').forEach(s=>{s.innerHTML=ICON[s.dataset.i].replace(/#2a2f3a/g,s.closest('.count')?'#e8eef2':'#2a2f3a');});
+const FACE=m=>'<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="29" fill="#ffd23a" stroke="#c98a10" stroke-width="3"/>'+(m==='win'?'<path d="M8 24h48l-3 9c-2 5-14 5-17-2h-8c-3 7-15 7-17 2z" fill="#1c2430"/><path d="M19 43c6 8 20 8 26 0" fill="none" stroke="#6a3a08" stroke-width="4" stroke-linecap="round"/>':m==='lose'?'<path d="m17 21 10 10m0-10L17 31m20-10 10 10m0-10L37 31" stroke="#6a3a08" stroke-width="4.5" stroke-linecap="round"/><path d="M20 49c6-8 18-8 24 0" fill="none" stroke="#6a3a08" stroke-width="4" stroke-linecap="round"/>':'<ellipse cx="22" cy="26" rx="4.5" ry="6" fill="#4a2a08"/><ellipse cx="42" cy="26" rx="4.5" ry="6" fill="#4a2a08"/>'+(m==='oh'?'<circle cx="32" cy="45" r="6" fill="#6a3a08"/>':'<path d="M18 40c5 10 23 10 28 0" fill="none" stroke="#6a3a08" stroke-width="4" stroke-linecap="round"/>'))+'</svg>';
+/* easy, medium, hard: [columns, rows, mines] upright for phones, and lying down for wide screens */
+const SETS=[{p:[8,10,10],l:[12,7,10]},{p:[10,14,22],l:[16,9,23]},{p:[10,20,40],l:[22,11,46]}];
+let lv=0,flagMode=false,cols,rows,mines,cells=[],state,opened,flags,t0,timer=null,secs=0,press=null;
+try{lv=Math.min(2,Math.max(0,+localStorage.getItem('mines-level')||0))}catch(e){}
+const near=i=>{const x=i%cols,y=i/cols|0,o=[];for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++)if((a||b)&&x+a>=0&&y+b>=0&&x+a<cols&&y+b<rows)o.push((y+b)*cols+x+a);return o;};
+const bestKey=()=>'mines-best-'+lv;
+function fit(){const w=Math.min(956,document.querySelector('.game').clientWidth-24)-10,upright=innerWidth<innerHeight,h=upright?9999:Math.max(230,innerHeight-300);B.style.setProperty('--s',Math.max(16,Math.floor(Math.min((w-(cols-1)*2)/cols,(h-(rows-1)*2)/rows,54)))+'px');}
+function face(m){$('face').innerHTML=FACE(m);}
+function counters(){$('left').textContent=mines-flags;$('time').textContent=secs;}
+function say(t,c='#ffe9a8'){$('msg').textContent=t;$('msg').style.color=c;}
+function fresh(){
+  [cols,rows,mines]=SETS[lv][innerWidth<innerHeight?'p':'l'];state='new';opened=flags=secs=0;clearInterval(timer);
+  cells=Array.from({length:cols*rows},()=>({m:false,o:false,f:false,n:0}));
+  B.style.gridTemplateColumns='repeat('+cols+',var(--s))';B.innerHTML='';
+  cells.forEach((c,i)=>{const b=document.createElement('button');b.className='c';b.dataset.i=i;b.setAttribute('aria-label','مربع '+(i+1));c.b=b;B.append(b);});
+  [...$('tabs').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===lv));face('ok');fit();counters();
+  let b=0;try{b=+localStorage.getItem(bestKey())||0}catch(e){}say(b?'أحسن وقت: '+b+' ثانية':'ابدأ من أي مربع');
+}
+function plant(first){const safe=new Set([first,...near(first)]);let pool=cells.map((_,i)=>i).filter(i=>!safe.has(i));for(let k=0;k<mines;k++){const j=Math.random()*pool.length|0;cells[pool[j]].m=true;pool.splice(j,1);}cells.forEach((c,i)=>c.n=near(i).filter(j=>cells[j].m).length);
+  state='play';t0=Date.now();timer=setInterval(()=>{if(state==='play'){secs=Math.min(999,(Date.now()-t0)/1000|0);$('time').textContent=secs;}},250);say('');}
+function show(i){const c=cells[i];c.o=true;opened++;c.b.className='c o pop'+(((i%cols)+(i/cols|0))%2?' alt':'')+(c.n?' n'+c.n:'');c.b.textContent=c.n||'';c.b.setAttribute('aria-label',c.n?'حواليه '+c.n:'فاضي');}
+function dig(i){
+  if(state==='win'||state==='lose')return;const c=cells[i];if(c.f)return;
+  if(c.o){const a=near(i);if(c.n&&a.filter(j=>cells[j].f).length===c.n){const todo=a.filter(j=>!cells[j].o&&!cells[j].f);if(todo.some(j=>cells[j].m)){lose(todo.find(j=>cells[j].m));return;}todo.forEach(j=>{if(!cells[j].o)flood(j);});if(todo.length)R.tone(620,.05,'square',.03);check();}return;}
+  if(state==='new')plant(i);
+  if(c.m){lose(i);return;}
+  const n=flood(i);R.tone(n>6?520:700,.06,'triangle',.06,0,n>6?880:0);check();
+}
+function flood(i){const q=[i];let n=0;while(q.length){const k=q.pop(),c=cells[k];if(c.o||c.f||c.m)continue;show(k);n++;if(!c.n)q.push(...near(k));}return n;}
+function flag(i){if(state==='win'||state==='lose')return;const c=cells[i];if(c.o)return;c.f=!c.f;flags+=c.f?1:-1;c.b.innerHTML=c.f?svg('flag'):'';c.b.classList.remove('pop');void c.b.offsetWidth;c.b.classList.add('pop');c.b.setAttribute('aria-label',c.f?'عليه علم':'مربع '+(i+1));R.tone(c.f?880:440,.05,'square',.03);counters();}
+function lose(i){state='lose';clearInterval(timer);face('lose');say('بووم! دوست على لغم. جرّب تاني','#ff9a8a');R.sfxDie();
+  cells.forEach((c,j)=>{if(c.m&&!c.f){c.b.className='c o mine'+(j===i?' boom':'');c.b.innerHTML=svg('mine');}else if(c.f&&!c.m)c.b.classList.add('bad');});bits(cells[i].b,['#ff7a1a','#ffd84a','#ff4a3a'],26);}
+function check(){if(opened<cells.length-mines)return;state='win';clearInterval(timer);secs=Math.max(1,Math.min(999,(Date.now()-t0)/1000|0));face('win');R.sfxClear();
+  cells.forEach(c=>{if(c.m&&!c.f){c.f=true;flags++;c.b.innerHTML=svg('flag');}});counters();
+  let b=0;try{b=+localStorage.getItem(bestKey())||0;if(!b||secs<b)localStorage.setItem(bestKey(),secs)}catch(e){}
+  say(!b||secs<b?'برافو! رقم جديد: '+secs+' ثانية':'برافو! خلصتها في '+secs+' ثانية، وأحسن وقت '+b,'#8affb0');for(let k=0;k<4;k++)setTimeout(()=>bits(cells[Math.random()*cells.length|0].b,['#ffd84a','#ff6fb8','#5ad0ff','#7af07a'],22),k*220);}
+function bits(el,cs,n){const x=el.offsetLeft+el.offsetWidth/2,y=el.offsetTop+el.offsetHeight/2;for(let i=0;i<n;i++){const d=document.createElement('i'),a=Math.random()*6.28,r=40+Math.random()*110;d.className='bit';d.style.cssText=`left:${x}px;top:${y}px;background:${cs[i%cs.length]};--x:${Math.cos(a)*r}px;--y:${Math.sin(a)*r}px`;B.append(d);setTimeout(()=>d.remove(),1200);}}
+
+/* ---------- input: tap digs, long press or right click flags ---------- */
+const idx=e=>{const b=e.target.closest&&e.target.closest('.c');return b?+b.dataset.i:-1;};
+B.addEventListener('contextmenu',e=>{e.preventDefault();const i=idx(e);if(i>=0&&!(press&&press.long)&&e.pointerType!=='touch')flag(i);});
+B.addEventListener('pointerdown',e=>{R.ensureAC();const i=idx(e);if(i<0||e.button!==0)return;press={i,x:e.clientX,y:e.clientY,long:false,t:setTimeout(()=>{if(press){press.long=true;flag(i);try{navigator.vibrate&&navigator.vibrate(25)}catch(_){}}},380)};if(state!=='win'&&state!=='lose')face('oh');});
+B.addEventListener('pointermove',e=>{if(press&&Math.hypot(e.clientX-press.x,e.clientY-press.y)>14){clearTimeout(press.t);press=null;if(state!=='win'&&state!=='lose')face('ok');}});
+const up=()=>{if(state!=='win'&&state!=='lose')face('ok');};
+B.addEventListener('pointerup',e=>{if(!press)return;clearTimeout(press.t);const p=press;press=null;up();if(p.long||idx(e)!==p.i)return;if(flagMode&&!cells[p.i].o)flag(p.i);else dig(p.i);});
+for(const n of['pointercancel','pointerleave'])B.addEventListener(n,()=>{if(press)clearTimeout(press.t);press=null;up();});
+B.addEventListener('keydown',e=>{const i=idx(e);if(i<0)return;const k=e.key,x=i%cols,mv={ArrowRight:x<cols-1?1:0,ArrowLeft:x>0?-1:0,ArrowDown:i+cols<cells.length?cols:0,ArrowUp:i>=cols?-cols:0}[k];
+  if(mv!==undefined){e.preventDefault();cells[i+mv].b.focus();}else if(k==='Enter'||k===' '){e.preventDefault();R.ensureAC();dig(i);}else if(k.toLowerCase()==='f'){flag(i);}});
+[...$('tabs').children].forEach((b,i)=>b.addEventListener('click',()=>{lv=i;try{localStorage.setItem('mines-level',i)}catch(e){}fresh();}));
+[...$('mode').children].forEach((b,i)=>b.addEventListener('click',()=>{flagMode=i===1;[...$('mode').children].forEach((q,j)=>q.setAttribute('aria-pressed',j===i));}));
+$('face').addEventListener('click',fresh);$('bNew').addEventListener('click',fresh);
+let wide=innerWidth>=innerHeight;addEventListener('resize',()=>{const w=innerWidth>=innerHeight;if(w!==wide&&state!=='play'){wide=w;fresh();}else fit();});
+R.bind({mute:$('bMute'),music:$('bMusic')});
+fresh();
+/* calm music in maqam Nahawand, starts with the first touch */
+const CH={C:['C4','Eb4','G4'],F:['F3','Ab3','C4'],G:['G3','B3','D4']};
+const song=R.buildSong({bpm:()=>72,roots:['C3','F2','G2','C3'],chords:[CH.C,CH.F,CH.G,CH.C],bass:[0,null,null,null,null,null,null,null,7,null,null,null,null,null,null,null],arp:4,pad:1,
+  lead:['G4 - - - Eb5 - - - D5 - C5 - - - . .','Ab4 - - - C5 - - - Bb4 - Ab4 - - - . .','G4 - - - B4 - - - D5 - - - C5 - B4 -','C5 - - - - - - - . . . . . . . .']});
+R.setSong(song);document.addEventListener('visibilitychange',()=>R.setSong(document.hidden?null:song));
+}
+</script>
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
