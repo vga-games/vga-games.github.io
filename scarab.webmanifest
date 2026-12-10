@@ -1,0 +1,39 @@
+{
+ "id": "./scarab.html",
+ "name": "جري الجعران",
+ "short_name": "جري الجعران",
+ "lang": "ar",
+ "dir": "rtl",
+ "start_url": "./scarab.html",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "any",
+ "background_color": "#071821",
+ "theme_color": "#071821",
+ "icons": [
+  {
+   "src": "icons/scarab-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icons/scarab-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "maskable"
+  },
+  {
+   "src": "icons/scarab-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icons/scarab-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
