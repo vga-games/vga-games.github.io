@@ -1,0 +1,39 @@
+{
+ "id": "./frog.html",
+ "name": "نطّة الضفدع",
+ "short_name": "نطّة الضفدع",
+ "lang": "ar",
+ "dir": "rtl",
+ "start_url": "./frog.html",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "any",
+ "background_color": "#081a2a",
+ "theme_color": "#081a2a",
+ "icons": [
+  {
+   "src": "icons/frog-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icons/frog-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "maskable"
+  },
+  {
+   "src": "icons/frog-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icons/frog-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

@@ -25,6 +25,7 @@
 .games{width:min(100%,860px);display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px}
 .game{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;cursor:pointer}
 .game.sel{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.hd{display:flex;gap:14px;align-items:center}.hd img{width:88px;height:88px;border-radius:20px;flex:none;box-shadow:0 3px 10px rgba(0,0,0,.45)}.hd div{display:flex;flex-direction:column;gap:6px}
 .game h2{font-size:20px;margin:0;color:var(--accent);line-height:1.2}
 .game .en{font:9px "Press Start 2P",monospace;color:var(--mute);direction:ltr;text-align:right}
 .game p{margin:0;font-size:15px;color:var(--mute);flex:1}
@@ -77,7 +78,7 @@ const GAMES=[
 
 /* ---------- cards ---------- */
 const box=document.getElementById('games');
-box.innerHTML=GAMES.map((g,i)=>`<article class="game" data-i="${i}"><div class="en">${i+1}. ${g.en}</div><h2>${g.ar}</h2><p>${g.desc}</p>
+box.innerHTML=GAMES.map((g,i)=>`<article class="game" data-i="${i}"><div class="hd"><img src="icons/${g.url.replace('.html','')}-192.png" width="88" height="88" alt=""><div><h2>${g.ar}</h2><span class="en">${i+1}. ${g.en}</span></div></div><p>${g.desc}</p>
   <div class="meta">${g.meta.map(m=>`<span>${m}</span>`).join('')}</div><a class="key" href="${g.url}" id="go${i}">العب ${g.ar}</a></article>`).join('');
 let sel=0;const cards=[...box.children];
 function select(i,snd=true){sel=(i+GAMES.length)%GAMES.length;cards.forEach((c,k)=>c.classList.toggle('sel',k===sel));if(snd)R.tone(660,.04,'square',.03);}
