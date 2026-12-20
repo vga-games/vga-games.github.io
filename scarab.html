@@ -29,7 +29,7 @@
 <div class="wrap" dir="rtl">
   <header>
     <h1>جري الجعران</h1>
-    <p class="tag">وشوش ملوّنة ومطاردة وفواكه، وموسيقى AdLib بتاعة 1995</p>
+    <p class="tag">عقرب وكوبرا وتمساح وابن آوى بيطاردوك، وفواكه، وموسيقى AdLib بتاعة 1995</p>
     <a class="home" href="index.html">→ كل الألعاب</a>
   </header>
 
@@ -54,7 +54,7 @@
 
   <section class="help">
     <div class="card"><h2>الهدف</h2><p>انت الجعران: الوش الأصفر أبو قرون. كُل كل حبات الدهب عشان تعدّي المرحلة، وكل مرحلة بألوان مختلفة. والممر اللي في نص الحيطة على الجنبين بيوديك للناحية التانية.</p></div>
-    <div class="card"><h2>الكائنات</h2><p>4 كائنات، كل واحد ليه طريقة مطاردة: <span class="sw" style="background:#ff4a4a"></span>بيجري وراك على طول، <span class="sw" style="background:#ff5fc8"></span>بيسبقك، <span class="sw" style="background:#35d67e"></span>بيحاصرك، <span class="sw" style="background:#a56bff"></span>بيتوه ويرجع.</p></div>
+    <div class="card"><h2>الكائنات</h2><p>4 كائنات من صحرا مصر، كل واحد ليه طريقة مطاردة: <span class="sw" style="background:#ff4a4a"></span>العقرب بيجري وراك على طول، <span class="sw" style="background:#ff5fc8"></span>الكوبرا بتسبقك، <span class="sw" style="background:#35d67e"></span>التمساح بيحاصرك، <span class="sw" style="background:#a56bff"></span>ابن آوى بيتوه ويرجع.</p></div>
     <div class="card"><h2>الحبة البمبي</h2><p>لما تاكل الحبة المتوهجة اللي في الأركان، الكائنات كلها بتتحوّل للأزرق لمدة قصيرة، وتقدر تاكلها ساعتها.</p></div>
     <div class="card"><h2>الفواكه</h2><p>في كل مرحلة بيظهر بالترتيب: عنقود عنب (300)، فراولة (500)، موز (700)، برتقال (1000). كل واحدة بتزوّد الاسكور وبتديك فرصة جديدة، لحد 5 فرص.</p></div>
   </section>
@@ -105,12 +105,43 @@ const YEL=['#fff6a8','#ffd92e','#f0a010'];
 const CRE=[['#ffb0a0','#ff4a4a','#c01838'],['#ffc8ee','#ff5fc8','#c02890'],['#b0ffcc','#35d67e','#0f8a58'],['#dcc4ff','#a56bff','#6430c8']];
 const BLU=['#a8d0ff','#3a78ff','#1a3cc0'],WHT=['#ffffff','#dce8ff','#90a8e0'];
 const faces={};
-function face(key,col,look,m,kind){
+/* the four chasers: scorpion, cobra, crocodile, jackal. flat shapes in the creature's colour, the face drawn on top */
+function creature(g,sp,col,lx,ly,el){
+  const [hi,mid,dk]=col;g.lineCap=g.lineJoin='round';
+  if(sp===0){ /* scorpion: round body, two claws, tail curled over the back */
+    g.strokeStyle=dk;g.lineWidth=1.1;for(const q of[-1,1])for(const k of[0,1,2]){g.beginPath();g.moveTo(q*4.5,1.5+k*2.2);g.lineTo(q*8.6,.5+k*3);g.stroke();}
+    g.strokeStyle=mid;g.lineWidth=2.6;for(const q of[-1,1]){g.beginPath();g.moveTo(q*3.5,-3);g.lineTo(q*6.6,-6.4);g.stroke();}
+    for(const q of[-1,1]){el(q*7.2,-8,2.7,2.3,mid);el(q*6.2,-10,1.2,1.2,hi);}
+    g.strokeStyle=dk;g.lineWidth=2.4;g.beginPath();g.moveTo(0,6.5);g.bezierCurveTo(9,9,10.5,-2,6.6,-6);g.stroke();el(6.2,-6.6,1.6,1.6,dk);
+    el(0,1,6.6,6.4,mid);el(-1.6,-1.4,3.2,2.6,hi+'88');}
+  else if(sp===1){ /* cobra: wide flared hood, coil below, forked tongue */
+    el(0,8.6,8.2,2.6,dk);el(0,7.6,6.4,1.6,mid);
+    g.fillStyle=mid;g.beginPath();g.moveTo(0,-9.6);g.bezierCurveTo(5,-9.6,10.4,-6,9.6,0);g.bezierCurveTo(9,4,4.4,6.4,2.4,7.4);g.lineTo(-2.4,7.4);g.bezierCurveTo(-4.4,6.4,-9,4,-9.6,0);g.bezierCurveTo(-10.4,-6,-5,-9.6,0,-9.6);g.fill();
+    g.strokeStyle=dk;g.lineWidth=1;for(const q of[-1,1]){g.beginPath();g.moveTo(q*3,-8.2);g.quadraticCurveTo(q*8.6,-4,q*7,3);g.stroke();}
+    for(const q of[-1,1])el(q*6.6,-.4,1.4,2.2,hi);
+    g.strokeStyle='#ff3a5a';g.lineWidth=.9;g.beginPath();g.moveTo(lx*1.8,5.4+ly*1.5);g.lineTo(lx*1.8,8.4);g.lineTo(lx*1.8-1.2,9.8);g.moveTo(lx*1.8,8.4);g.lineTo(lx*1.8+1.2,9.8);g.stroke();}
+  else if(sp===2){ /* crocodile: ridged head and a long toothy snout */
+    g.fillStyle=mid;g.beginPath();g.roundRect(-6.4,-1,12.8,12,[3,3,5,5]);g.fill();
+    g.fillStyle='#fff';for(const q of[-1,1])for(const k of[0,1,2]){g.beginPath();g.moveTo(q*6.3,2+k*3);g.lineTo(q*7.8,3.2+k*3);g.lineTo(q*6.3,4.4+k*3);g.fill();}
+    for(const q of[-1,1])el(q*2,9.2,.8,.6,dk);
+    for(const q of[-1,1])el(q*3.6,-6.4,3,2.8,mid);
+    g.fillStyle=mid;g.beginPath();g.roundRect(-7.8,-6.8,15.6,9.6,5);g.fill();
+    g.fillStyle=dk;for(const x of[-2.4,0,2.4]){g.beginPath();g.moveTo(x-1,-6.4);g.lineTo(x,-8.4);g.lineTo(x+1,-6.4);g.fill();}
+    for(const [x,y] of[[-5.6,-1.6],[5.6,-1.6],[-3.4,6],[3.4,6]])el(x,y,.9,.9,hi);}
+  else { /* jackal: tall pointed ears and a pale muzzle */
+    g.fillStyle=mid;for(const q of[-1,1]){g.beginPath();g.moveTo(q*1.6,-4);g.lineTo(q*5.4,-11.4);g.lineTo(q*7.6,-2.6);g.closePath();g.fill();}
+    g.fillStyle=dk;for(const q of[-1,1]){g.beginPath();g.moveTo(q*3.4,-4.4);g.lineTo(q*5.3,-9);g.lineTo(q*6.3,-3.6);g.closePath();g.fill();}
+    el(0,.6,7.4,7.2,mid);el(lx*1.8,4.2+ly*1.2,4.2,3.2,hi);el(lx*1.8,2.4+ly*1.2,1.3,.9,dk);}
+}
+
+function face(key,col,look,m,kind,sp){
   const id=key+look+m;if(faces[id])return faces[id];
   const [c,g]=hd(24,24),lx=DX[look],ly=DY[look],ink='#2b1a3a',hero=kind==='hero',scared=kind==='scared';g.translate(12,12.5);
   const el=(x,y,a,b,f)=>{g.fillStyle=f;g.beginPath();g.ellipse(x,y,a,b,0,0,7);g.fill();};
   if(hero){g.strokeStyle=col[1];g.lineWidth=1.6;for(const q of[-1,1]){g.beginPath();g.moveTo(q*2.6,-6);g.lineTo(q*4.6,-9.6);g.stroke();el(q*4.8,-9.8,1.5,1.5,col[1]);}el(0,0,8,8,col[1]);}
-  else if(kind!=='eyes'){g.fillStyle=col[1];g.beginPath();g.roundRect(-7.6,-7.6,15.2,15.2,4.5);g.fill();}
+  else if(kind!=='eyes'){
+    if(sp===undefined){g.fillStyle=col[1];g.beginPath();g.roundRect(-7.6,-7.6,15.2,15.2,4.5);g.fill();}
+    else creature(g,sp,col,lx,ly,el);}
   const fx=lx*1.8,fy=ly*1.5;
   if(kind==='eyes'){for(const q of[-1,1])el(fx+q*3,-1.6+fy,1.9,1.9,'#fff');return faces[id]=c;}
   const fc=scared?'#fff':ink;
@@ -264,7 +295,7 @@ function render(){
     ctx.fillStyle='rgba(24,8,52,.82)';ctx.fillRect(0,56,W,92);
     ctx.font='24px '+R.FONT;ctx.textAlign='center';ctx.textBaseline='top';ctx.fillStyle='#4a3008';ctx.fillText('SCARAB RUN',162,68);
     ctx.fillStyle='#e8b830';ctx.fillText('SCARAB RUN',160,66);ctx.save();ctx.beginPath();ctx.rect(0,66,W,11);ctx.clip();ctx.fillStyle='#fff0a0';ctx.fillText('SCARAB RUN',160,66);ctx.restore();
-    const tx=(t*38)%460-20;put(face('h',YEL,2,chew(frameT),'hero'),tx,108);for(let i=0;i<4;i++)put(face('c'+i,CRE[i],2,chew(frameT+i*120,90),'foe'),tx-34-i*22,108);
+    const tx=(t*38)%460-20;put(face('h',YEL,2,chew(frameT),'hero'),tx,108);for(let i=0;i<4;i++)put(face('c'+i,CRE[i],2,chew(frameT+i*120,90),'foe',i),tx-34-i*22,108);
     if(R.blink(frameT))R.txt('PRESS ENTER OR TAP',160,126,'#7af0e0','center');
     R.hudBar();R.txt('HI '+R.pad6(hi),6,4,'#ffe27a');R.txt('EMOJI CHASE',314,4,'#ffffff','right');return;
   }
@@ -272,7 +303,7 @@ function render(){
   ctx.save();ctx.translate(sx,sy);drawWorld();
   if(state!=='clear'){
     for(const g of ghosts){let s;const m=chew(frameT+g.id*130,90),lk=g.dir||1;
-      if(g.mode==='eyes')s=face('e',null,lk,0,'eyes');else if(g.mode==='fright'){const w=fright<2000&&((frameT/200)|0)%2;s=face(w?'w':'b',w?WHT:BLU,lk,m,w?'foe':'scared');}else s=face('c'+g.id,CRE[g.id],lk,m,'foe');
+      if(g.mode==='eyes')s=face('e',null,lk,0,'eyes');else if(g.mode==='fright'){const w=fright<2000&&((frameT/200)|0)%2;s=face((w?'w':'b')+g.id,w?WHT:BLU,lk,m,w?'foe':'scared',g.id);}else s=face('c'+g.id,CRE[g.id],lk,m,'foe',g.id);
       const bob=g.mode==='house'?Math.sin(frameT/200+g.id)*1.5:0;put(s,px(g),py(g)+bob);}
   }
   if(state==='dying'){const k=1-timer/1800;if(k<.6){ctx.save();ctx.translate(px(P),py(P));ctx.rotate(k*12);put(face('h',YEL,3,3,'hero'),0,0,1-k);ctx.restore();}}
