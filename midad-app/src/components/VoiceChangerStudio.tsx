@@ -33,6 +33,7 @@ interface VoiceChangerStudioProps {
 const PRESET_TABS: Array<{ id: "all" | VoiceEffectCategory; label: string }> = [
   { id: "all", label: `الكل (${VOICE_EFFECT_PRESETS.length.toLocaleString("ar-EG")})` },
   { id: "age", label: "العمر والجنس" },
+  { id: "female", label: "أصوات نسائية" },
   { id: "character", label: "شخصيات وأداء" },
   { id: "environment", label: "المكان والبث" },
   { id: "creative", label: "إبداعي ومؤثرات" },
@@ -55,6 +56,7 @@ const FILTER_MODE_OPTIONS: Array<{ value: VoiceEffectFilterMode; label: string }
   { value: "lofi", label: "شريط كاسيت قديم" },
   { value: "underwater", label: "تحت الماء" },
   { value: "behind_wall", label: "من خلف جدار" },
+  { value: "feminine", label: "أنثوي ناعم" },
 ];
 
 export function VoiceChangerStudio({
@@ -221,7 +223,7 @@ export function VoiceChangerStudio({
           مغيّر الصوت المحلي (Web Audio API)
         </h2>
         <p className="text-sm text-[#bfe0d2] mt-1">
-          ٣٢ فلتراً وشخصية جاهزة حسب العمر والأداء والبيئة، مع تحكّم كامل في طبقة الصوت والحنجرة والكورال والخشونة والصدى مباشرةً على جهازك بـ ٠ Tokens.
+          {VOICE_EFFECT_PRESETS.length.toLocaleString("ar-EG")} فلتراً وشخصية جاهزة حسب العمر والجنس والأداء والبيئة، منها أصوات نسائية متنوعة، مع تحكّم كامل في طبقة الصوت والحنجرة والكورال والخشونة والصدى مباشرةً على جهازك بـ ٠ Tokens.
         </p>
       </div>
 

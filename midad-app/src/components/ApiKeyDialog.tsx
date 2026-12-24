@@ -7,6 +7,7 @@ import {
   onApiKeyDialogRequest,
   setApiKey,
 } from "../utils/apiKey";
+import { useCloseOnBack } from "../utils/backNavigation";
 
 /** Header button plus the dialog where visitors paste their own Gemini key. */
 export function ApiKeyButton() {
@@ -45,6 +46,7 @@ function ApiKeyDialog({ onClose }: { onClose: () => void }) {
   const [saved, setSaved] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const hadKey = Boolean(getApiKey());
+  useCloseOnBack(true, onClose);
 
   useEffect(() => {
     inputRef.current?.focus();

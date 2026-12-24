@@ -16,7 +16,10 @@ export default defineConfig(() => {
       react(),
       tailwindcss(),
       VitePWA({
-        registerType: 'autoUpdate',
+        // 'prompt': a new version waits until src/utils/appUpdate.ts applies it at a
+        // safe moment, so a reload never cuts off typing or playback.
+        registerType: 'prompt',
+        injectRegister: false,
         includeAssets: [
           'mishkat-story.ico',
           'mishkat-story-icon.png',
@@ -64,6 +67,9 @@ export default defineConfig(() => {
           ],
         },
         workbox: {
+          // Take control on first install so later updates are detected in the
+          // same session; updates themselves still wait for appUpdate.ts.
+          clientsClaim: true,
           globPatterns: ['**/*.{js,css,html,ico,png,svg,jpg,woff,woff2}'],
           runtimeCaching: [
             {
