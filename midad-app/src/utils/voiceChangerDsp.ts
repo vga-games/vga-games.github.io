@@ -1,4 +1,4 @@
-export type VoiceEffectCategory = "age" | "character" | "environment" | "creative";
+export type VoiceEffectCategory = "age" | "female" | "character" | "environment" | "creative";
 
 export type VoiceEffectFilterMode =
   | "none"
@@ -16,7 +16,8 @@ export type VoiceEffectFilterMode =
   | "radio"
   | "lofi"
   | "underwater"
-  | "behind_wall";
+  | "behind_wall"
+  | "feminine";
 
 export type VoiceEffectPresetId =
   | "original"
@@ -52,6 +53,18 @@ export type VoiceEffectPresetId =
   | "cassette_lofi"
   | "choir_double"
   | "underwater"
+  | "woman_soft"
+  | "woman_bright"
+  | "woman_mature"
+  | "woman_alto"
+  | "grandmother"
+  | "mother_lullaby"
+  | "female_anchor"
+  | "female_storyteller"
+  | "female_teacher"
+  | "female_whisper"
+  | "princess_cartoon"
+  | "female_choir"
   | "custom";
 
 export interface VoiceEffectSettings {
@@ -257,6 +270,247 @@ export const VOICE_EFFECT_PRESETS: VoiceEffectPreset[] = [
   },
 
   // 2. شخصيات وأداء (Characters & Performance)
+  // 2. أصوات نسائية (Female voices) — مناسبة أيضاً لتحويل صوت رجالي إلى نسائي
+  {
+    id: "woman_soft",
+    category: "female",
+    label: "سيدة هادئة ناعمة",
+    ageOrTag: "٢٥–٣٥ سنة",
+    description: "صوت نسائي دافئ ومريح بنبرة ناعمة وإيقاع هادئ",
+    settings: {
+      presetId: "woman_soft",
+      pitchSemitones: 3.4,
+      formantTilt: 0.38,
+      speed: 0.98,
+      echoWet: 0.04,
+      chorusMix: 0,
+      distortionDrive: 0,
+      vibratoDepth: 0,
+      robotMix: 0,
+      robotFreqHz: 55,
+      filterMode: "feminine",
+    },
+  },
+  {
+    id: "woman_bright",
+    category: "female",
+    label: "شابة مشرقة",
+    ageOrTag: "١٨–٢٥ سنة",
+    description: "نبرة شبابية مرحة وواضحة مع إشراق لطيف",
+    settings: {
+      presetId: "woman_bright",
+      pitchSemitones: 4.4,
+      formantTilt: 0.5,
+      speed: 1.03,
+      echoWet: 0.02,
+      chorusMix: 0,
+      distortionDrive: 0,
+      vibratoDepth: 0,
+      robotMix: 0,
+      robotFreqHz: 55,
+      filterMode: "feminine",
+    },
+  },
+  {
+    id: "woman_mature",
+    category: "female",
+    label: "سيدة ناضجة واثقة",
+    ageOrTag: "٣٥–٥٠ سنة",
+    description: "صوت نسائي متزن وعميق قليلاً بثقة وهدوء",
+    settings: {
+      presetId: "woman_mature",
+      pitchSemitones: 2.6,
+      formantTilt: 0.25,
+      speed: 0.98,
+      echoWet: 0.03,
+      chorusMix: 0,
+      distortionDrive: 0,
+      vibratoDepth: 0,
+      robotMix: 0,
+      robotFreqHz: 55,
+      filterMode: "podcast",
+    },
+  },
+  {
+    id: "woman_alto",
+    category: "female",
+    label: "صوت نسائي عميق (ألتو)",
+    ageOrTag: "طبقة منخفضة",
+    description: "صوت أنثوي رخيم وعميق بطبقة منخفضة ودافئة",
+    settings: {
+      presetId: "woman_alto",
+      pitchSemitones: 1.8,
+      formantTilt: 0.15,
+      speed: 0.98,
+      echoWet: 0.04,
+      chorusMix: 0,
+      distortionDrive: 0,
+      vibratoDepth: 0,
+      robotMix: 0,
+      robotFreqHz: 55,
+      filterMode: "warm",
+    },
+  },
+  {
+    id: "grandmother",
+    category: "female",
+    label: "جدة حنونة",
+    ageOrTag: "+٦٥ سنة",
+    description: "صوت جدة دافئ بإيقاع متأنٍ واهتزاز خفيف طبيعي",
+    settings: {
+      presetId: "grandmother",
+      pitchSemitones: 2.2,
+      formantTilt: 0.2,
+      speed: 0.92,
+      echoWet: 0.05,
+      chorusMix: 0,
+      distortionDrive: 0,
+      vibratoDepth: 0.35,
+      robotMix: 0,
+      robotFreqHz: 55,
+      filterMode: "warm",
+    },
+  },
+  {
+    id: "mother_lullaby",
+    category: "female",
+    label: "أم تهدهد",
+    ageOrTag: "حنان وهدوء",
+    description: "صوت أم حنون وهادئ مناسب لقصص ما قبل النوم",
+    settings: {
+      presetId: "mother_lullaby",
+      pitchSemitones: 3.0,
+      formantTilt: 0.32,
+      speed: 0.9,
+      echoWet: 0.08,
+      chorusMix: 0,
+      distortionDrive: 0,
+      vibratoDepth: 0.08,
+      robotMix: 0,
+      robotFreqHz: 55,
+      filterMode: "feminine",
+    },
+  },
+  {
+    id: "female_anchor",
+    category: "female",
+    label: "مذيعة أخبار",
+    ageOrTag: "إلقاء وإعلام",
+    description: "إلقاء نسائي رسمي واضح بنبرة إذاعية متزنة",
+    settings: {
+      presetId: "female_anchor",
+      pitchSemitones: 2.8,
+      formantTilt: 0.3,
+      speed: 1.0,
+      echoWet: 0.02,
+      chorusMix: 0,
+      distortionDrive: 0,
+      vibratoDepth: 0,
+      robotMix: 0,
+      robotFreqHz: 55,
+      filterMode: "podcast",
+    },
+  },
+  {
+    id: "female_storyteller",
+    category: "female",
+    label: "راوية حكايات",
+    ageOrTag: "قصص وروايات",
+    description: "راوية دافئة معبّرة بإيقاع قصصي وصدى خفيف",
+    settings: {
+      presetId: "female_storyteller",
+      pitchSemitones: 3.2,
+      formantTilt: 0.35,
+      speed: 0.95,
+      echoWet: 0.07,
+      chorusMix: 0,
+      distortionDrive: 0,
+      vibratoDepth: 0,
+      robotMix: 0,
+      robotFreqHz: 55,
+      filterMode: "feminine",
+    },
+  },
+  {
+    id: "female_teacher",
+    category: "female",
+    label: "معلّمة واضحة",
+    ageOrTag: "تعليم وشرح",
+    description: "نطق نسائي واضح وصبور مناسب للشرح والدروس",
+    settings: {
+      presetId: "female_teacher",
+      pitchSemitones: 3.4,
+      formantTilt: 0.38,
+      speed: 0.97,
+      echoWet: 0.02,
+      chorusMix: 0,
+      distortionDrive: 0,
+      vibratoDepth: 0,
+      robotMix: 0,
+      robotFreqHz: 55,
+      filterMode: "podcast",
+    },
+  },
+  {
+    id: "female_whisper",
+    category: "female",
+    label: "همس نسائي",
+    ageOrTag: "تأثير درامي",
+    description: "همس أنثوي ناعم وقريب بطابع غامض",
+    settings: {
+      presetId: "female_whisper",
+      pitchSemitones: 3.8,
+      formantTilt: 0.45,
+      speed: 0.97,
+      echoWet: 0.03,
+      chorusMix: 0,
+      distortionDrive: 0,
+      vibratoDepth: 0,
+      robotMix: 0,
+      robotFreqHz: 55,
+      filterMode: "whisper",
+    },
+  },
+  {
+    id: "princess_cartoon",
+    category: "female",
+    label: "أميرة كرتونية",
+    ageOrTag: "رسوم متحركة",
+    description: "صوت أميرة حالمة مرتفع ومشرق للرسوم المتحركة",
+    settings: {
+      presetId: "princess_cartoon",
+      pitchSemitones: 5.6,
+      formantTilt: 0.72,
+      speed: 1.04,
+      echoWet: 0.06,
+      chorusMix: 0,
+      distortionDrive: 0,
+      vibratoDepth: 0,
+      robotMix: 0,
+      robotFreqHz: 55,
+      filterMode: "bright",
+    },
+  },
+  {
+    id: "female_choir",
+    category: "female",
+    label: "كورال نسائي",
+    ageOrTag: "جوقة متناغمة",
+    description: "طبقات نسائية متداخلة كالكورال مع صدى دافئ",
+    settings: {
+      presetId: "female_choir",
+      pitchSemitones: 3.6,
+      formantTilt: 0.4,
+      speed: 0.98,
+      echoWet: 0.3,
+      chorusMix: 0.8,
+      distortionDrive: 0,
+      vibratoDepth: 0.1,
+      robotMix: 0,
+      robotFreqHz: 55,
+      filterMode: "feminine",
+    },
+  },
   {
     id: "news_anchor",
     category: "character",
@@ -958,6 +1212,31 @@ export async function processVoiceBufferLocally(
     currentNode.connect(lowShelf);
     lowShelf.connect(lp);
     currentNode = lp;
+  } else if (settings.filterMode === "feminine") {
+    // Feminine tone: trims chest resonance and adds clarity and air, which
+    // helps a lot when turning a male recording into a female voice.
+    const hp = offline.createBiquadFilter();
+    hp.type = "highpass";
+    hp.frequency.value = 130;
+    const chestCut = offline.createBiquadFilter();
+    chestCut.type = "peaking";
+    chestCut.frequency.value = 260;
+    chestCut.Q.value = 1.0;
+    chestCut.gain.value = -4;
+    const presence = offline.createBiquadFilter();
+    presence.type = "peaking";
+    presence.frequency.value = 3000;
+    presence.Q.value = 0.9;
+    presence.gain.value = 2.5;
+    const air = offline.createBiquadFilter();
+    air.type = "highshelf";
+    air.frequency.value = 7000;
+    air.gain.value = 3;
+    currentNode.connect(hp);
+    hp.connect(chestCut);
+    chestCut.connect(presence);
+    presence.connect(air);
+    currentNode = air;
   } else if (settings.filterMode === "bright") {
     const highShelf = offline.createBiquadFilter();
     highShelf.type = "highshelf";
