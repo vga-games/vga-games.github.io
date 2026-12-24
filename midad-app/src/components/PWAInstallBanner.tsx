@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useCloseOnBack } from "../utils/backNavigation";
 import { Check, Copy, Download, Share, Smartphone, WifiOff, X } from "lucide-react";
 import { useOnlineStatus, usePWAInstall } from "../hooks/usePWAInstall";
 
@@ -6,6 +7,7 @@ export function PWAInstallBanner() {
   const { isInstallable, isInstalled, isIOS, install } = usePWAInstall();
   const isOnline = useOnlineStatus();
   const [showGuide, setShowGuide] = useState(false);
+  useCloseOnBack(showGuide, () => setShowGuide(false));
   const [copiedUrl, setCopiedUrl] = useState(false);
 
   const currentUrl = typeof window !== "undefined" ? window.location.origin : "";

@@ -194,16 +194,22 @@ function createInitialQueue(): QueueItem[] {
   ];
 }
 
+import { useBackToHome, useCloseOnBack } from "./utils/backNavigation";
+import { loadDraft, saveDraft } from "./utils/draft";
+import { UpdateToast } from "./components/UpdateToast";
+
 export default function App() {
   const [studioMode, setStudioMode] = useState<StudioMode>("single");
 
-  const [docTitle, setDocTitle] = useState<string>(SAMPLE_TEXTS[0].title);
-  const [text, setText] = useState<string>(SAMPLE_TEXTS[0].text);
+  // A draft left by a reload (e.g. an app update) wins over the sample text.
+  const [initialDraft] = useState(loadDraft);
+  const [docTitle, setDocTitle] = useState<string>(initialDraft?.title ?? SAMPLE_TEXTS[0].title);
+  const [text, setText] = useState<string>(initialDraft?.text ?? SAMPLE_TEXTS[0].text);
   const [activeDocId, setActiveDocId] = useState<string | null>(null);
   const [savedDocs, setSavedDocs] = useState<SavedDocument[]>(loadSavedDocuments);
 
   const [history, setHistory] = useState<HistoryEntry[]>([
-    { text: SAMPLE_TEXTS[0].text, selection: [0, 0] },
+    { text: initialDraft?.text ?? SAMPLE_TEXTS[0].text, selection: [0, 0] },
   ]);
   const [historyIndex, setHistoryIndex] = useState<number>(0);
   const [selection, setSelection] = useState<[number, number]>([0, 0]);
@@ -225,6 +231,7 @@ export default function App() {
   const [editorNotice, setEditorNotice] = useState<string | null>(null);
 
   const [spellReviewOpen, setSpellReviewOpen] = useState(false);
+  useCloseOnBack(spellReviewOpen, () => setSpellReviewOpen(false));
   const [spellIssues, setSpellIssues] = useState<SpellIssue[]>([]);
 
   const [activeAudioUrl, setActiveAudioUrl] = useState<string | null>(null);
@@ -469,6 +476,16 @@ export default function App() {
       setIsGeneratingDialogue(false);
     }
   };
+
+  useEffect(() => {
+    saveDraft({ title: docTitle, text });
+  }, [docTitle, text]);
+
+  // Phone back button: go back to the home view instead of leaving the app.
+  useBackToHome(() => {
+    setStudioMode("single");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
 
   const handleSelectMode = (mode: StudioMode, anchorId?: string) => {
     setStudioMode(mode);
@@ -1121,6 +1138,7 @@ export default function App() {
 
   return (
     <div className="min-h-screen text-[#f3ead3] flex flex-col">
+      <UpdateToast />
       <TopBar
         onSelectMode={handleSelectMode}
         onQuickRead={() => {
