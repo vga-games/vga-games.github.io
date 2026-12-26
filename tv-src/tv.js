@@ -1,5 +1,5 @@
-/* The remote control of an LG TV for every page under /tv/: arrows, OK, Back and the coloured keys, a clear focus ring,
-   a pause menu for the canvas games, and stand-ins for what old TV engines lack (webOS 5 = Chromium 68). */
+/* The controls of every page under /tv/: TV remotes, keyboards, mice and game pads, a clear focus ring,
+   a pause menu for the canvas games, and stand-ins for what old TV engines lack (Samsung 2019 = Chromium 63, webOS 5 = 68). */
 (function(){
 'use strict';
 const doc=document,root=doc.documentElement,GAME=root.dataset.game||'',MODE=root.dataset.tv,HOME=new URL('/tv/',location.href).href;
@@ -25,6 +25,10 @@ if(!Element.prototype.getAnimations){const an=Element.prototype.animate,all=new 
   Element.prototype.getAnimations=function(){return (all.get(this)||[]).filter(a=>a.playState!=='idle');};}
 // keys stand in for the pointer, and a made-up pointer cannot be captured
 for(const n of['setPointerCapture','releasePointerCapture']){const f=Element.prototype[n];Element.prototype[n]=function(id){try{f.call(this,id);}catch(e){}};}
+// Chromium 63 has no ResizeObserver
+if(!window.ResizeObserver)window.ResizeObserver=function(f){const l=new Map();let t=0;
+  const look=()=>{let hit=false;l.forEach((v,e)=>{const n=e.offsetWidth+'x'+e.offsetHeight;if(n!==v){l.set(e,n);hit=true;}});if(hit)f([]);};
+  this.observe=e=>{l.set(e,'');requestAnimationFrame(look);if(!t)t=setInterval(look,250);};this.unobserve=e=>{l.delete(e);};this.disconnect=()=>{l.clear();clearInterval(t);t=0;};};
 const css=(p,v)=>window.CSS&&CSS.supports(p,v);
 // puzzle pieces: clip-path:path() needs Chromium 88, an SVG clip works everywhere
 let clipN=0,clipSvg=null;
@@ -45,19 +49,18 @@ if(!css('aspect-ratio','1')&&window.TV_RATIOS){const seen=new Map();
   addEventListener('resize',later);addEventListener('load',later);}
 
 /* ---------- keys ---------- */
-const CODE={37:'left',38:'up',39:'right',40:'down',13:'ok',461:'back',27:'back',8:'back',403:'red',404:'green',405:'yellow',406:'blue',415:'play',19:'play',10252:'play',413:'back'};
+const CODE={37:'left',38:'up',39:'right',40:'down',13:'ok',461:'back',27:'back',8:'back',403:'red',404:'green',405:'yellow',406:'blue',415:'play',19:'play',10252:'play',413:'back',10009:'back',166:'back',23:'ok',65376:'ok',65385:'back',179:'play'};
 const $=s=>doc.querySelector(s),$$=s=>[...doc.querySelectorAll(s)];
 const NAME={left:'ArrowLeft',right:'ArrowRight',up:'ArrowUp',down:'ArrowDown',ok:'Enter'};
 const fire=(type,key)=>{const e=new KeyboardEvent(type,{key,bubbles:true,cancelable:true});e.tv=true;window.dispatchEvent(e);};
 const tap=key=>{fire('keydown',key);fire('keyup',key);};
 const point=(el,type,x,y)=>{const r=el.getBoundingClientRect();el.dispatchEvent(new PointerEvent(type,{bubbles:true,cancelable:true,pointerId:77,pointerType:'touch',button:0,clientX:x===undefined?r.left+r.width/2:x,clientY:y===undefined?r.top+r.height/2:y}));};
-const go=u=>{location.href=u;};
 const L=(a,e)=>root.lang==='en'?e:a;
 
 /* ---------- moving the focus ring over ordinary pages ---------- */
 const SEL='button:not([disabled]):not(.zs),a[href]:not([target=_blank]),input:not([type=file]),select,textarea,summary,.zone,.hole,.pzp:not(.done)';
 // the topmost window on the screen keeps the ring inside it
-const layer=()=>{for(const s of['.tvmenu','.askbox','.intro','.royal','.chwin','.party','.lvlup','#xoq','.result']){const l=$$(s).filter(e=>e.children.length&&e.offsetParent!==null||e.children.length&&getComputedStyle(e).position==='fixed');if(l.length)return l[l.length-1];}return doc.body;};
+const layer=()=>{for(const s of['.tvpair','.tvmenu','.askbox','.intro','.royal','.chwin','.party','.lvlup','#xoq','.result']){const l=$$(s).filter(e=>e.children.length&&e.offsetParent!==null||e.children.length&&getComputedStyle(e).position==='fixed');if(l.length)return l[l.length-1];}return doc.body;};
 const shown=e=>{const r=e.getBoundingClientRect();return r.width>1&&r.height>1&&getComputedStyle(e).visibility!=='hidden'&&!e.classList.contains('gone')&&e.tabIndex!==-2;};
 const items=()=>{const l=[...layer().querySelectorAll(SEL)].filter(shown);return grab?l.filter(e=>e===grab):l;};
 let cur=null,last='',lastRect=null;
@@ -68,7 +71,7 @@ function mark(e,how){if(cur&&cur!==e)cur.classList.remove('tvf');cur=e;if(!e)ret
   if(doc.activeElement!==e)try{e.focus({preventScroll:true});}catch(x){}
   const r=lastRect,m=innerHeight*.06;if(r.top<m||r.bottom>innerHeight-m||clipped(e))e.scrollIntoView({block:'center',inline:'nearest'});}
 const clipped=e=>{for(let p=e.parentElement;p&&p!==doc.body;p=p.parentElement){if(p.scrollHeight>p.clientHeight+4&&/auto|scroll/.test(getComputedStyle(p).overflowY)){const a=e.getBoundingClientRect(),b=p.getBoundingClientRect();if(a.top<b.top||a.bottom>b.bottom)return true;}}return false;};
-const FIRST=['.tvmenu .btn1','.splash #msg','#exNo','#rAgain','#cAgain','.tfnext','.xoa','.skipb','#go:not([disabled])','#cGo','#gBack','#exBack','#guest','.tfy','.tile2:not(.used)','.sq[data-k="52"]','.hc:not(.gone)','.pzp:not(.done)','.btn.primary[data-l]','.wsnd','.hole','#board .btn.primary','#board button','.face','.c'];
+const FIRST=['.tvmenu .btn1','.splash #msg','#exNo','#rAgain','#cAgain','.tfnext','.xoa','.skipb','#go:not([disabled])','#cGo','#gBack','#exBack','#gIn','#guest','.tfy','.tile2:not(.used)','.sq[data-k="52"]','.hc:not(.gone)','.pzp:not(.done)','.btn.primary[data-l]','.wsnd','.hole','#board .btn.primary','#board button','.face','.c'];
 function first(){const l=items();if(!l.length){if(cur)cur.classList.remove('tvf');cur=null;return;}
   const lay=layer();if(last&&lay===doc.body){const e=$(last);if(e&&l.includes(e))return mark(e);
     if(lastRect&&GAME==='wadi'&&cur&&cur._page===pageKey()){return mark(near(l,lastRect));}}
@@ -125,7 +128,7 @@ function backDom(){
   if(GAME==='mines'){go(HOME+'?g=mines');return;}
   const f=doc.activeElement;if(f&&/^(INPUT|TEXTAREA)$/.test(f.tagName)&&f.type!=='range'&&!f.readOnly){f.readOnly=true;f.blur();mark(f,1);return;}
   const lay=layer();
-  if(lay!==doc.body){const b=lay.querySelector('#exNo,.xoback,#cShut,.skipb,#rGames');if(b){b.click();return;}if(lay.matches('.party,.royal,.lvlup')){lay.click();return;}}
+  if(lay!==doc.body){const b=lay.querySelector('#pairNo,#exNo,.xoback,#cShut,.skipb,#rGames');if(b){b.click();return;}if(lay.matches('.party,.royal,.lvlup')){lay.click();return;}}
   if($('#mFacts')){if($('#tExit'))$('#tExit').click();return;}
   const b=$('#tCat')||(/^(#t|$)/&&$('#tLevel'))||$('#tGames:not([data-main])');
   if(b&&!$('#cat')){b.click();return;}
@@ -145,7 +148,7 @@ function openMenu(){if($('.tvmenu'))return;resume=playing();if(resume)btn('bStar
     if(b.dataset.pick!==undefined){const l=[...$$('#pick .opts')[+b.dataset.pick].children],i=l.findIndex(x=>x.getAttribute('aria-pressed')==='true');l[(i+1)%l.length].click();label();mark(b);}
     else if(d==='go')closeMenu();else if(d==='mute'){btn('bMute').click();label();}else if(d==='music'){btn('bMusic').click();label();}
     else if(d==='new')location.reload();else if(d==='home')go(HOME+'?g='+GAME);
-    else if(d==='help'){m.querySelector('.box').innerHTML=`<h2>طريقة اللعب</h2>${$$('.help .card').filter(c=>!/موبايل/.test(c.querySelector('h2').textContent)).map(c=>`<div class="card">${c.innerHTML}</div>`).join('')}<p class="keys">${KEYS[GAME]}</p><button class="btn1" data-do="back">رجوع</button>`;last='';first();}
+    else if(d==='help'){m.querySelector('.box').innerHTML=`<h2>طريقة اللعب</h2>${$$('.help .card').filter(c=>!/موبايل/.test(c.querySelector('h2').textContent)).map(c=>`<div class="card">${c.innerHTML}</div>`).join('')}<p class="keys">${KEYS[GAME]}</p><p class="keys">${MORE}</p><button class="btn1" data-do="back">رجوع</button>`;last='';first();}
     else if(d==='back'){m.remove();const r=resume;openMenu();resume=r;}});
   last='';first();}
 function label(){const m=$('.tvmenu');if(!m)return;const q=s=>m.querySelector(s);if(!q('[data-do=go]'))return;
@@ -156,50 +159,98 @@ const K=(k,t)=>`<b>${k}</b> ${t}`,A='<b class="ar">◀▲▼▶</b> ',KEYS={
   sandline:A+'ارسم الخط · '+K('OK','وقوف'),wallbreaker:'<b class="ar">◀▶</b> المضرب · '+K('OK','إطلاق الكورة'),scarab:A+'الحركة · '+K('OK','إيقاف مؤقت'),
   snake:A+'الحركة · '+K('OK','إيقاف مؤقت'),invaders:'<b class="ar">◀▶</b> الحركة · '+K('OK','ضرب نار'),frog:A+'نط · '+K('OK','إيقاف مؤقت'),
   mines:A+'التنقل · '+K('OK','احفر')+' · '+K('OK مطوّل','علّم اللغم')};
+const MORE='<b>دراع اللعب</b> العصاية للحركة · <b>A</b> = OK · <b>B</b> = رجوع · <b>Start</b> القائمة<br><b>كيبورد</b> الأسهم · المسافة = OK · <b>Esc</b> = رجوع<br><b>ماوس</b> '+(/^(wallbreaker|invaders)$/.test(GAME)?'حرّكه يمين وشمال، والضغطة = OK':'اضغط في الناحية اللي عايز تروحها');
 function hint(){let h=$('.tvhint');if(MODE==='dom'&&GAME!=='mines'&&GAME!=='wadi')return;
   if(GAME==='wadi'){const s=$('#status');if(!$('#pz')||!s)return;s.textContent=grab?L('اختار مكان القطعة بالأسهم، واضغط OK تحطها','Choose the place with the arrows, then press OK'):L('اختار قطعة بالأسهم، واضغط OK تمسكها','Choose a piece with the arrows, then press OK to lift it');return;}
   if(!h){h=doc.createElement('div');h.className='tvhint';h.dir='rtl';doc.body.append(h);}
   h.innerHTML=KEYS[GAME]+' · '+K('رجوع',MODE==='canvas'?'القائمة':'كل الألعاب');}
 
-/* ---------- one listener for every key ---------- */
-let okAt=0,okCell=null;
-addEventListener('keydown',e=>{if(e.tv)return;const k=CODE[e.keyCode];if(!k)return;
-  const ed=doc.activeElement,typing=ed&&/^(INPUT|TEXTAREA)$/.test(ed.tagName)&&ed.type!=='range'&&!ed.readOnly;
-  if(typing&&(e.keyCode===8||k==='left'||k==='right'||k==='ok'&&ed.tagName==='INPUT'&&e.isComposing))return;
-  const eat=()=>{e.preventDefault();e.stopImmediatePropagation();};
-  root.classList.add('keys');
-  if(k==='back'){eat();if(e.repeat)return;if(TV.onBack&&TV.onBack())return;if(MODE==='canvas'&&!$('.tvmenu'))openMenu();else backDom();return;}
-  if(k==='red'||k==='yellow'){eat();if(e.repeat)return;const b=btn(k==='red'?'bMute':'bMusic');if(b){b.click();label();}else if(k==='yellow'&&$('#tBg'))$('#tBg').click();return;}
+/* ---------- one way in for the remote, the keyboard and the game pads ---------- */
+let okAt=0,okCell=null,backAt=0;
+const OKSP=k=>k==='ok'&&(GAME==='invaders'||GAME==='sandline')?' ':NAME[k];
+const editing=()=>{const ed=doc.activeElement;return ed&&/^(INPUT|TEXTAREA)$/.test(ed.tagName)&&ed.type!=='range'&&!ed.readOnly?ed:null;};
+const input=()=>{root.classList.add('keys');root.classList.remove('mouse');guard();};
+function back(){if(TV.onBack&&TV.onBack())return;if(MODE==='canvas'&&!$('.tvmenu'))openMenu();else backDom();}
+function down(k,rep){
+  if(k==='back'){if(!rep){backAt=Date.now();back();}return;}
+  if(k==='red'||k==='yellow'){if(rep)return;const b=btn(k==='red'?'bMute':'bMusic');if(b){b.click();label();}else if(k==='yellow'&&$('#tBg'))$('#tBg').click();return;}
   if(MODE==='canvas'&&!$('.tvmenu')){
-    if(k==='blue'){eat();openMenu();return;}
-    if(k==='green'||k==='play'){eat();if(!e.repeat)tap('Enter');return;}
-    eat();
+    if(k==='blue'){if(!rep)openMenu();return;}
+    if(k==='green'||k==='play'){if(!rep)tap('Enter');return;}
     // OK does the game's own action: fire, launch or stop; elsewhere it starts and pauses
-    const key=k==='ok'&&(GAME==='invaders'||GAME==='sandline')?' ':NAME[k];
-    const ev=new KeyboardEvent('keydown',{key,bubbles:true,cancelable:true,repeat:e.repeat});ev.tv=true;
-    if(k==='ok'&&e.repeat&&GAME!=='invaders')return;window.dispatchEvent(ev);return;}
-  if(k==='blue'||k==='green'||k==='play'){eat();if(k==='green'&&GAME==='mines'&&btn('bNew'))btn('bNew').click();return;}
-  if(k==='ok'){
-    if(typing){if(ed.tagName==='TEXTAREA')return;ed.readOnly=true;return;} // Enter reaches the page (save the name) and closes the keyboard
-    eat();if(e.repeat)return;
+    if(k==='ok'&&rep&&GAME!=='invaders')return;
+    const ev=new KeyboardEvent('keydown',{key:OKSP(k),bubbles:true,cancelable:true,repeat:rep});ev.tv=true;window.dispatchEvent(ev);return;}
+  if(k==='blue'||k==='green'||k==='play'){if(!rep&&k==='green'&&GAME==='mines'&&btn('bNew'))btn('bNew').click();return;}
+  if(k==='ok'){if(rep)return;
     if(grab){dropPiece();return;}
     if(cur&&cur.classList.contains('c')&&GAME==='mines'){okCell=cur;okAt=Date.now();point(cur,'pointerdown');return;} // held: the game's own long press plants a flag
     press();return;}
-  eat();
-  if(typing)ed.readOnly=true;
+  const ed=editing();if(ed)ed.readOnly=true;
   if(grab){const n=pzN();slot=[Math.max(0,Math.min(n-1,slot[0]+(k==='down')-(k==='up'))),Math.max(0,Math.min(n-1,slot[1]+(k==='right')-(k==='left')))];showSlot();return;}
   if(cur&&cur.isConnected&&(cur.type==='range'||cur.tagName==='SELECT')&&(k==='left'||k==='right')){step(cur,(k==='right')===(cur.tagName==='SELECT'?root.dir!=='rtl':getComputedStyle(cur).direction!=='rtl')?1:-1);return;}
-  if(TV.onMove&&TV.onMove(k))return;move(k);
-},true);
-addEventListener('keyup',e=>{if(e.tv)return;const k=CODE[e.keyCode];if(!k)return;
-  if(okCell&&k==='ok'){const c=okCell;okCell=null;if(c.isConnected)point(c,'pointerup');e.stopImmediatePropagation();return;}
-  if(MODE!=='canvas'||$('.tvmenu'))return;e.stopImmediatePropagation();const key=k==='ok'&&(GAME==='invaders'||GAME==='sandline')?' ':NAME[k];if(key)fire('keyup',key);},true);
+  if(TV.onMove&&TV.onMove(k))return;move(k);}
+function up(k){
+  if(okCell&&k==='ok'){const c=okCell;okCell=null;if(c.isConnected)point(c,'pointerup');return;}
+  if(MODE==='canvas'&&!$('.tvmenu')){const key=OKSP(k);if(key)fire('keyup',key);}}
+
+/* ---------- the remote and the keyboard ---------- */
+// WASD and the space bar by their place, so they work in Arabic typing mode too
+const PLACE={KeyW:'up',KeyA:'left',KeyS:'down',KeyD:'right',Space:'ok',NumpadEnter:'ok',KeyM:'red',KeyN:'yellow',KeyP:'blue'};
+const WORD={GoBack:'back',BrowserBack:'back',XF86Back:'back',Select:'ok',Accept:'ok',MediaPlayPause:'play',MediaPlay:'play',ColorF0Red:'red',ColorF1Green:'green',ColorF2Yellow:'yellow',ColorF3Blue:'blue'};
+const keyOf=e=>CODE[e.keyCode]||WORD[e.key]||(e.ctrlKey||e.altKey||e.metaKey?'':PLACE[e.code]);
+addEventListener('keydown',e=>{if(e.tv)return;const k=keyOf(e);if(!k)return;const ed=editing();
+  const eat=()=>{e.preventDefault();e.stopImmediatePropagation();};
+  if(ed){const plain=PLACE[e.code]&&e.code!=='NumpadEnter';
+    if(plain||e.keyCode===8||k==='left'||k==='right'||k==='ok'&&(ed.tagName==='TEXTAREA'||e.isComposing))return;
+    if(k==='ok'){ed.readOnly=true;return;}} // Enter reaches the page (save the name) and closes the keyboard
+  input();
+  if(k==='ok'&&MODE==='dom'&&cur&&/^(INPUT|TEXTAREA)$/.test(cur.tagName)&&cur.type!=='range'&&!e.repeat){eat();press();return;}
+  eat();down(k,e.repeat);},true);
+addEventListener('keyup',e=>{if(e.tv||editing())return;const k=keyOf(e);if(!k)return;e.stopImmediatePropagation();up(k);},true);
+// Samsung hands the coloured and media keys over only when asked
+try{const t=window.tizen&&tizen.tvinputdevice;if(t)for(const n of['ColorF0Red','ColorF1Green','ColorF2Yellow','ColorF3Blue','MediaPlayPause','MediaPlay'])try{t.registerKey(n);}catch(e){}}catch(e){}
+
+/* ---------- Back in the browsers that keep the key for themselves (Android TV, Samsung) ----------
+   one extra step in the history: when the browser goes back, the page stays and acts as if the key was pressed */
+let leave='';const guarded=()=>!!(history.state&&history.state.tvg);
+function guard(){if(GAME!=='portal'&&!guarded()&&!leave)try{history.pushState({tvg:1},'');}catch(e){}}
+function go(u){if(leave)return;leave=u;if(!guarded()){location.replace(u);return;}setTimeout(()=>location.replace(u),600);history.back();}
+addEventListener('popstate',()=>{if(leave){location.replace(leave);return;}if(guarded())return;if(Date.now()-backAt>700)back();if(!leave)guard();});
+
+/* ---------- game pads: any Bluetooth or USB pad the browser reports ---------- */
+const PADB={0:'ok',1:'back',2:'yellow',3:'flag',8:'red',9:'blue',12:'up',13:'down',14:'left',15:'right'},held={};let padOn=false;
+function padKeys(p){const s=new Set(),a=p.axes;
+  p.buttons.forEach((b,i)=>{if((b.pressed||b.value>.5)&&PADB[i])s.add(PADB[i]);});
+  const x=a[0]||0,y=a[1]||0;if(Math.max(Math.abs(x),Math.abs(y))>.55)s.add(Math.abs(x)>Math.abs(y)?(x<0?'left':'right'):(y<0?'up':'down'));
+  // pads without the standard layout give the cross as one axis with eight steps
+  if(p.mapping!=='standard'&&a.length>9&&Math.abs(a[9])<=1.01&&a[9]!==0){const h=Math.round((a[9]+1)*3.5);if(h<=1||h===7)s.add('up');else if(h>=3&&h<=5)s.add('down');else s.add(h===2?'right':'left');}
+  return s;}
+function pads(){const now=Date.now(),want=new Set();let any=false;
+  for(const p of navigator.getGamepads()||[])if(p&&p.connected!==false){any=true;padKeys(p).forEach(k=>want.add(k));}
+  for(const k in held)if(!want.has(k)){delete held[k];if(k!=='flag')up(k);}
+  want.forEach(k=>{if(!held[k]){held[k]=now+380;input();if(k==='flag')flag();else down(k,false);}
+    else if(now>held[k]&&/^(up|down|left|right|ok)$/.test(k)){held[k]=now+110;down(k,true);}});
+  padOn=any;if(any)requestAnimationFrame(pads);}
+const flag=()=>{const c=cur;if(GAME==='mines'&&c&&c.classList.contains('c')){point(c,'pointerdown');setTimeout(()=>point(c,'pointerup'),520);}else down('green',false);};
+if(navigator.getGamepads){const go1=()=>{if(!padOn){padOn=true;hint();requestAnimationFrame(pads);}};addEventListener('gamepadconnected',go1);
+  // some TVs never announce the pad
+  setInterval(()=>{if(!padOn&&[...(navigator.getGamepads()||[])].some(Boolean))go1();},1500);}
+
+/* ---------- a mouse, or a remote that moves a pointer ---------- */
+const STEER=/^(snake|scarab|frog|sandline)$/.test(GAME);
+let mx=null;
+addEventListener('mousemove',e=>{const m=e.screenX+','+e.screenY,old=mx;mx=m;if(old===null||old===m)return;root.classList.remove('keys');root.classList.add('mouse');},true);
+addEventListener('mousedown',e=>{guard();const t=e.target;if(t&&/^(INPUT|TEXTAREA)$/.test(t.tagName))t.readOnly=false;},true);
+// the games that turn: a click above, below, left or right of the middle of the picture chooses the way
+if(STEER)addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.target.id!=='scr'||!playing())return;e.stopImmediatePropagation();
+  const r=e.target.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;tap(Math.abs(x)>Math.abs(y)?(x<0?'ArrowLeft':'ArrowRight'):(y<0?'ArrowUp':'ArrowDown'));},true);
 // the Magic Remote's pointer: the ring follows it
-addEventListener('mouseover',e=>{if(MODE==='canvas'&&!$('.tvmenu'))return;const t=e.target.closest&&e.target.closest(SEL);if(t&&t!==cur&&!grab&&layer().contains(t)&&shown(t)&&!/^(INPUT|TEXTAREA)$/.test(t.tagName)&&Math.abs(e.movementX)+Math.abs(e.movementY)>0)mark(t);},true);
+addEventListener('mouseover',e=>{if(MODE==='canvas'&&!$('.tvmenu'))return;const t=e.target.closest&&e.target.closest(SEL);if(t&&t!==cur&&!grab&&layer().contains(t)&&shown(t)&&!/^(INPUT|TEXTAREA)$/.test(t.tagName)&&root.classList.contains('mouse'))mark(t);},true);
 
 /* ---------- start ---------- */
-TV.first=first;TV.mark=mark;TV.items=items;TV.layer=layer;
+TV.go=go;TV.first=first;TV.mark=mark;TV.items=items;TV.layer=layer;
 doc.addEventListener('DOMContentLoaded',()=>{hint();
+  if(GAME&&GAME!=='portal'&&(MODE==='canvas'||GAME==='mines')){const b=doc.createElement('button');b.className='tvm';b.tabIndex=-2;b.textContent=MODE==='canvas'?'☰ القائمة':'كل الألعاب';b.onclick=()=>{b.blur();back();};doc.body.append(b);}
   if(MODE==='canvas')return;
   let q=0,lay=null;const check=()=>{q=0;if(grab&&!grab.isConnected)letGo();const l=layer();
     if(l!==lay||!cur||!cur.isConnected||!shown(cur)||cur.disabled){const back=l===doc.body&&lay!==doc.body;lay=l;if(!cur||!cur.isConnected||!l.contains(cur)||!shown(cur)||cur.disabled||l!==doc.body){if(!(back&&cur&&cur.isConnected&&shown(cur)&&!cur.disabled))first();}}

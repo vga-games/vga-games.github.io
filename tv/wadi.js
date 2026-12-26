@@ -782,7 +782,7 @@ window.ACCT = (() => {
     return get(PK);
   }
   function signIn() {
-    location.href = SB + "/auth/v1/authorize?provider=google&redirect_to=" + encodeURIComponent(location.origin + location.pathname);
+    TV.pair();
   }
   function signOut() {
     const t = ses == null ? void 0 : ses.at;
@@ -1307,7 +1307,7 @@ window.ACCT = (() => {
       stopAnimal();
       stopMusic();
       persist();
-      location.href = new URL("/tv/", location.href).href;
+      TV.go(new URL("/tv/?g=wadi", location.href).href);
       return;
       setTimeout(() => {
         frame({ plates: [t.name], body: `<div class="dlg" style="margin-top:8vh"><h3>${t.exit}</h3><div class="pad" style="text-align:center">
