@@ -1,0 +1,15 @@
+{
+  "id": "com.mishkatapps.funportal",
+  "version": "1.0.0",
+  "vendor": "Mishkat Apps",
+  "type": "web",
+  "main": "index.html",
+  "title": "بوابة الترفيه",
+  "icon": "icon.png",
+  "largeIcon": "largeIcon.png",
+  "bgColor": "#0b1d3f",
+  "splashBackground": "splash.png",
+  "resolution": "1920x1080",
+  "disableBackHistoryAPI": true,
+  "requiredACG": []
+}
