@@ -63,12 +63,13 @@ function draw(){const en=lang==='en';document.documentElement.lang=lang;document
   $('row').innerHTML=G.map((g,i)=>`<a href="${g.id}.html" id="g-${g.id}" data-i="${i}"><img src="${g.img||'../icons/'+g.id+'-192.png'}" alt="">${en?g.en:g.ar}</a>`).join('');show(at);}
 draw();
 $('row').addEventListener('focusin',e=>{const a=e.target.closest('a');if(a)show(+a.dataset.i);});
+$('row').addEventListener('click',e=>{const a=e.target.closest('a');if(a){e.preventDefault();location.replace(a.href);}});
 $('lang').onclick=()=>{lang=lang==='en'?'ar':'en';try{localStorage.setItem('mk-lang',lang);}catch(e){}draw();};
 document.addEventListener('DOMContentLoaded',()=>setTimeout(()=>TV.mark($('g-'+G[at].id)),80));
 // left and right walk the row and wrap around; Back leaves the app
 TV.onMove=k=>{const a=document.activeElement;if(k==='up'||k==='down'){if(k==='down'&&a===$('lang')){TV.mark($('g-'+G[at].id));return true;}return false;}
   if(!a||!a.dataset||a.dataset.i===undefined)return false;const d=(k==='right')===(lang==='en')?1:-1;TV.mark($('g-'+G[(+a.dataset.i+d+G.length)%G.length].id));return true;};
-TV.onBack=()=>{const s=window.webOSSystem||window.PalmSystem;if(s&&s.platformBack)s.platformBack();else if(history.length>1)history.back();return true;};
+TV.onBack=()=>{const s=window.webOSSystem||window.PalmSystem;let t=null;try{t=tizen.application.getCurrentApplication();}catch(e){}if(t)t.exit();else if(s&&s.platformBack)s.platformBack();else if(history.length>1)history.back();return true;};
 }
 </script>
 </body>

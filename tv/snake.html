@@ -16,9 +16,9 @@
 html{background:var(--bg)}
 body{margin:0;color:var(--ink);font:1.25vw/1.65 Cairo,system-ui,sans-serif;overflow-x:hidden;min-height:56.25vw;
   background:radial-gradient(ellipse 70% 55% at 50% 32%,var(--glow) 0,transparent 70%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56'%3E%3Cg fill='none' stroke='%2311394a'%3E%3Crect x='18' y='18' width='20' height='20'/%3E%3Crect x='18' y='18' width='20' height='20' transform='rotate(45 28 28)'/%3E%3Cpath d='M0 28h14M42 28h14M28 0v14M28 42v14'/%3E%3C/g%3E%3C/svg%3E"),var(--bg)}
-.wrap{max-width:85.9375vw;margin:0 auto;padding-top:1.0938vw;padding-bottom:2.8125vw;padding-left:5vw;padding-right:5vw;display:flex;flex-direction:column;align-items:center;gap:1.0938vw}
+.wrap{max-width:85.9375vw;margin:0 auto;padding-top:1.0938vw;padding-bottom:2.8125vw;padding-left:5vw;padding-right:5vw;display:flex;flex-direction:column;align-items:center;grid-gap:1.0938vw;gap:1.0938vw}
 .nofg .wrap>*+*{margin-top:1.0938vw}
-header{width:67.1875vw;max-width:100%;display:flex;justify-content:space-between;align-items:baseline;gap:0.3125vw 1.25vw;flex-wrap:wrap}
+header{width:67.1875vw;max-width:100%;display:flex;justify-content:space-between;align-items:baseline;grid-gap:0.3125vw 1.25vw;gap:0.3125vw 1.25vw;flex-wrap:wrap}
 .nofg header>*{margin:calc(0.3125vw/2) calc(1.25vw/2)}
 h1{font-size:2.6563vw;margin:0;line-height:1.1;color:var(--accent)}
 .tag{color:var(--mute);font-size:1.0938vw;margin:0}
@@ -27,22 +27,22 @@ h1{font-size:2.6563vw;margin:0;line-height:1.1;color:var(--accent)}
 .mon{width:54.1653vw;max-width:100%;min-width:23.4375vw;background:var(--beige);border-radius:1.25vw 1.25vw 0.7813vw 0.7813vw;padding:1.7188vw 1.7188vw 0;box-shadow:inset 0 0.1563vw 0 #f4ecd8,inset 0 -0.2344vw 0 var(--beige2)}
 .glass{background:#000;border-radius:0.9375vw;padding:0.7813vw;box-shadow:inset 0 0 0 0.1563vw #6e6652}
 canvas{display:block;width:100%;aspect-ratio:4/3;image-rendering:pixelated;image-rendering:crisp-edges;touch-action:none;border-radius:0.3125vw;cursor:pointer;background:#000}
-.chin{display:flex;align-items:center;justify-content:space-between;gap:0.625vw;padding:0.7031vw 0.3125vw 0.8594vw;color:#6e6450;font:0.625vw/1.4 "Press Start 2P",monospace;direction:ltr;flex-wrap:wrap}
+.chin{display:flex;align-items:center;justify-content:space-between;grid-gap:0.625vw;gap:0.625vw;padding:0.7031vw 0.3125vw 0.8594vw;color:#6e6450;font:0.625vw/1.4 "Press Start 2P",monospace;direction:ltr;flex-wrap:wrap}
 .nofg .chin>*{margin:calc(0.625vw/2) calc(0.625vw/2)}
 .led{width:0.625vw;height:0.625vw;border-radius:50%;background:#3dff6a;display:inline-block;margin-right:0.5469vw;vertical-align:-1px}
-.ctl{width:67.1875vw;max-width:100%;display:flex;gap:1.0938vw 1.7188vw;align-items:center;justify-content:center;flex-wrap:wrap}
+.ctl{width:67.1875vw;max-width:100%;display:flex;grid-gap:1.0938vw 1.7188vw;gap:1.0938vw 1.7188vw;align-items:center;justify-content:center;flex-wrap:wrap}
 .nofg .ctl>*{margin:calc(1.0938vw/2) calc(1.7188vw/2)}
-.pad{display:grid;grid-template-columns:repeat(3,4.6875vw);grid-template-rows:repeat(3,4.6875vw);gap:0.4688vw;direction:ltr}
+.pad{display:grid;grid-template-columns:repeat(3,4.6875vw);grid-template-rows:repeat(3,4.6875vw);grid-gap:0.4688vw;gap:0.4688vw;direction:ltr}
 .key{font:700 1.25vw Cairo,sans-serif;color:var(--key);background:var(--beige);border:0;border-radius:0.7031vw;box-shadow:inset 0 -0.3906vw 0 var(--beige2),0 0.1563vw 0 #000;min-height:3.75vw;padding:0 1.4063vw;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
 .key:active,.key.on{transform:translateY(0.2344vw);box-shadow:inset 0 -0.1563vw 0 var(--beige2),0 0 0 #000}
 .pad .key{padding:0;font-size:1.7188vw;min-height:0}
 .pad .stop{font-size:1.0156vw;background:#c9bfa6}
-.btns{display:flex;flex-direction:column;gap:0.7813vw}
+.btns{display:flex;flex-direction:column;grid-gap:0.7813vw;gap:0.7813vw}
 .nofg .btns>*+*{margin-top:0.7813vw}
 .btns.row{flex-direction:row;flex-wrap:wrap;justify-content:center}
 .kb{color:var(--mute);font-size:1.0938vw;margin:0;text-align:center}
 .kb b{font:0.7031vw "Press Start 2P",monospace;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:0.3125vw;padding:0.2344vw 0.4688vw;margin:0 0.1563vw;display:inline-block}
-.help{width:67.1875vw;max-width:100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(19.5313vw,1fr));gap:0.9375vw}
+.help{width:67.1875vw;max-width:100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(19.5313vw,1fr));grid-gap:0.9375vw;gap:0.9375vw}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:0.7813vw;padding:1.0938vw 1.25vw}
 .card h2{font-size:1.3281vw;margin:0 0 0.4688vw;color:var(--accent)}
 .card p{margin:0;font-size:1.1719vw;color:var(--mute)}
@@ -60,7 +60,7 @@ html[dir=ltr] .sw{margin-right:0.4688vw}
 :root{--glow:#1c6a4a;--bg:#072018}
 
 /* blue keyboard-style arrow keys for touch screens, in the inverted-T layout */
-.pad{grid-template-columns:repeat(3,7.1875vw);grid-template-rows:repeat(2,6.5625vw);gap:0.3906vw;background:#15181d;border-radius:1.0938vw;padding:0.5469vw}
+.pad{grid-template-columns:repeat(3,7.1875vw);grid-template-rows:repeat(2,6.5625vw);grid-gap:0.3906vw;gap:0.3906vw;background:#15181d;border-radius:1.0938vw;padding:0.5469vw}
 .pad>span{display:none}
 .pad .key[aria-label="فوق"]{grid-area:1/2}
 .pad .key[aria-label="شمال"]{grid-area:2/1}
@@ -81,14 +81,14 @@ html[dir=ltr] .sw{margin-right:0.4688vw}
 #scr{aspect-ratio:16/10;image-rendering:auto;border-radius:0.8594vw}
 .mon{width:73.75vw;max-width:100%;background:linear-gradient(#1d4a60,#0c2233);border-radius:1.4063vw;padding:0.7813vw;box-shadow:inset 0 0 0 0.1563vw #c9962e,0 0.7813vw 3.125vw rgba(0,0,0,.5)}
 .glass{padding:0;background:none;box-shadow:none}.chin{display:none}
-.wrap{gap:0.7813vw;padding-top:0.625vw;padding-bottom:2.8125vw}
+.wrap{grid-gap:0.7813vw;gap:0.7813vw;padding-top:0.625vw;padding-bottom:2.8125vw}
 body{background:radial-gradient(ellipse 90% 70% at 50% 25%,var(--glow) 0,transparent 70%),var(--bg)}
 .btns{flex-direction:row;flex-wrap:wrap;justify-content:center}
 
 </style>
-<link rel="stylesheet" href="tv.css?v=my43swtf">
+<link rel="stylesheet" href="tv.css?v=my45a4of">
 <script>window.TV_RATIOS=[["canvas",1.3333333333333333],["#scr",1.6]]</script>
-<script src="tv.js?v=my43swtf"></script>
+<script src="tv.js?v=my45a4of"></script>
 </head>
 <body>
 <div class="wrap" dir="rtl">

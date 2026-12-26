@@ -75,6 +75,34 @@
       }
     };
   }
+  if (!window.ResizeObserver) window.ResizeObserver = function(f) {
+    const l = /* @__PURE__ */ new Map();
+    let t = 0;
+    const look = () => {
+      let hit = false;
+      l.forEach((v, e) => {
+        const n = e.offsetWidth + "x" + e.offsetHeight;
+        if (n !== v) {
+          l.set(e, n);
+          hit = true;
+        }
+      });
+      if (hit) f([]);
+    };
+    this.observe = (e) => {
+      l.set(e, "");
+      requestAnimationFrame(look);
+      if (!t) t = setInterval(look, 250);
+    };
+    this.unobserve = (e) => {
+      l.delete(e);
+    };
+    this.disconnect = () => {
+      l.clear();
+      clearInterval(t);
+      t = 0;
+    };
+  };
   const css = (p, v) => window.CSS && CSS.supports(p, v);
   let clipN = 0, clipSvg = null;
   TV.clip = (el, d) => {
@@ -148,7 +176,7 @@
     addEventListener("resize", later);
     addEventListener("load", later);
   }
-  const CODE = { 37: "left", 38: "up", 39: "right", 40: "down", 13: "ok", 461: "back", 27: "back", 8: "back", 403: "red", 404: "green", 405: "yellow", 406: "blue", 415: "play", 19: "play", 10252: "play", 413: "back" };
+  const CODE = { 37: "left", 38: "up", 39: "right", 40: "down", 13: "ok", 461: "back", 27: "back", 8: "back", 403: "red", 404: "green", 405: "yellow", 406: "blue", 415: "play", 19: "play", 10252: "play", 413: "back", 10009: "back", 166: "back", 23: "ok", 65376: "ok", 65385: "back", 179: "play" };
   const $ = (s) => doc.querySelector(s), $$ = (s) => [...doc.querySelectorAll(s)];
   const NAME = { left: "ArrowLeft", right: "ArrowRight", up: "ArrowUp", down: "ArrowDown", ok: "Enter" };
   const fire = (type, key) => {
@@ -164,13 +192,10 @@
     const r = el.getBoundingClientRect();
     el.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 77, pointerType: "touch", button: 0, clientX: x === void 0 ? r.left + r.width / 2 : x, clientY: y === void 0 ? r.top + r.height / 2 : y }));
   };
-  const go = (u) => {
-    location.href = u;
-  };
   const L = (a, e) => root.lang === "en" ? e : a;
   const SEL = "button:not([disabled]):not(.zs),a[href]:not([target=_blank]),input:not([type=file]),select,textarea,summary,.zone,.hole,.pzp:not(.done)";
   const layer = () => {
-    for (const s of [".tvmenu", ".askbox", ".intro", ".royal", ".chwin", ".party", ".lvlup", "#xoq", ".result"]) {
+    for (const s of [".tvpair", ".tvmenu", ".askbox", ".intro", ".royal", ".chwin", ".party", ".lvlup", "#xoq", ".result"]) {
       const l = $$(s).filter((e) => e.children.length && e.offsetParent !== null || e.children.length && getComputedStyle(e).position === "fixed");
       if (l.length) return l[l.length - 1];
     }
@@ -216,7 +241,7 @@
     }
     return false;
   };
-  const FIRST = [".tvmenu .btn1", ".splash #msg", "#exNo", "#rAgain", "#cAgain", ".tfnext", ".xoa", ".skipb", "#go:not([disabled])", "#cGo", "#gBack", "#exBack", "#guest", ".tfy", ".tile2:not(.used)", '.sq[data-k="52"]', ".hc:not(.gone)", ".pzp:not(.done)", ".btn.primary[data-l]", ".wsnd", ".hole", "#board .btn.primary", "#board button", ".face", ".c"];
+  const FIRST = [".tvmenu .btn1", ".splash #msg", "#exNo", "#rAgain", "#cAgain", ".tfnext", ".xoa", ".skipb", "#go:not([disabled])", "#cGo", "#gBack", "#exBack", "#gIn", "#guest", ".tfy", ".tile2:not(.used)", '.sq[data-k="52"]', ".hc:not(.gone)", ".pzp:not(.done)", ".btn.primary[data-l]", ".wsnd", ".hole", "#board .btn.primary", "#board button", ".face", ".c"];
   function first() {
     const l = items();
     if (!l.length) {
@@ -409,7 +434,7 @@
     }
     const lay = layer();
     if (lay !== doc.body) {
-      const b2 = lay.querySelector("#exNo,.xoback,#cShut,.skipb,#rGames");
+      const b2 = lay.querySelector("#pairNo,#exNo,.xoback,#cShut,.skipb,#rGames");
       if (b2) {
         b2.click();
         return;
@@ -472,7 +497,7 @@
       } else if (d === "new") location.reload();
       else if (d === "home") go(HOME + "?g=" + GAME);
       else if (d === "help") {
-        m.querySelector(".box").innerHTML = `<h2>طريقة اللعب</h2>${$$(".help .card").filter((c) => !/موبايل/.test(c.querySelector("h2").textContent)).map((c) => `<div class="card">${c.innerHTML}</div>`).join("")}<p class="keys">${KEYS[GAME]}</p><button class="btn1" data-do="back">رجوع</button>`;
+        m.querySelector(".box").innerHTML = `<h2>طريقة اللعب</h2>${$$(".help .card").filter((c) => !/موبايل/.test(c.querySelector("h2").textContent)).map((c) => `<div class="card">${c.innerHTML}</div>`).join("")}<p class="keys">${KEYS[GAME]}</p><p class="keys">${MORE}</p><button class="btn1" data-do="back">رجوع</button>`;
         last = "";
         first();
       } else if (d === "back") {
@@ -516,6 +541,7 @@
     frog: A + "نط · " + K("OK", "إيقاف مؤقت"),
     mines: A + "التنقل · " + K("OK", "احفر") + " · " + K("OK مطوّل", "علّم اللغم")
   };
+  const MORE = "<b>دراع اللعب</b> العصاية للحركة · <b>A</b> = OK · <b>B</b> = رجوع · <b>Start</b> القائمة<br><b>كيبورد</b> الأسهم · المسافة = OK · <b>Esc</b> = رجوع<br><b>ماوس</b> " + (/^(wallbreaker|invaders)$/.test(GAME) ? "حرّكه يمين وشمال، والضغطة = OK" : "اضغط في الناحية اللي عايز تروحها");
   function hint() {
     let h = $(".tvhint");
     if (MODE === "dom" && GAME !== "mines" && GAME !== "wadi") return;
@@ -533,29 +559,32 @@
     }
     h.innerHTML = KEYS[GAME] + " · " + K("رجوع", MODE === "canvas" ? "القائمة" : "كل الألعاب");
   }
-  let okAt = 0, okCell = null;
-  addEventListener("keydown", (e) => {
-    if (e.tv) return;
-    const k = CODE[e.keyCode];
-    if (!k) return;
-    const ed = doc.activeElement, typing = ed && /^(INPUT|TEXTAREA)$/.test(ed.tagName) && ed.type !== "range" && !ed.readOnly;
-    if (typing && (e.keyCode === 8 || k === "left" || k === "right" || k === "ok" && ed.tagName === "INPUT" && e.isComposing)) return;
-    const eat = () => {
-      e.preventDefault();
-      e.stopImmediatePropagation();
-    };
+  let okAt = 0, okCell = null, backAt = 0;
+  const OKSP = (k) => k === "ok" && (GAME === "invaders" || GAME === "sandline") ? " " : NAME[k];
+  const editing = () => {
+    const ed = doc.activeElement;
+    return ed && /^(INPUT|TEXTAREA)$/.test(ed.tagName) && ed.type !== "range" && !ed.readOnly ? ed : null;
+  };
+  const input = () => {
     root.classList.add("keys");
+    root.classList.remove("mouse");
+    guard();
+  };
+  function back() {
+    if (TV.onBack && TV.onBack()) return;
+    if (MODE === "canvas" && !$(".tvmenu")) openMenu();
+    else backDom();
+  }
+  function down(k, rep) {
     if (k === "back") {
-      eat();
-      if (e.repeat) return;
-      if (TV.onBack && TV.onBack()) return;
-      if (MODE === "canvas" && !$(".tvmenu")) openMenu();
-      else backDom();
+      if (!rep) {
+        backAt = Date.now();
+        back();
+      }
       return;
     }
     if (k === "red" || k === "yellow") {
-      eat();
-      if (e.repeat) return;
+      if (rep) return;
       const b = btn(k === "red" ? "bMute" : "bMusic");
       if (b) {
         b.click();
@@ -565,36 +594,25 @@
     }
     if (MODE === "canvas" && !$(".tvmenu")) {
       if (k === "blue") {
-        eat();
-        openMenu();
+        if (!rep) openMenu();
         return;
       }
       if (k === "green" || k === "play") {
-        eat();
-        if (!e.repeat) tap("Enter");
+        if (!rep) tap("Enter");
         return;
       }
-      eat();
-      const key = k === "ok" && (GAME === "invaders" || GAME === "sandline") ? " " : NAME[k];
-      const ev = new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true, repeat: e.repeat });
+      if (k === "ok" && rep && GAME !== "invaders") return;
+      const ev = new KeyboardEvent("keydown", { key: OKSP(k), bubbles: true, cancelable: true, repeat: rep });
       ev.tv = true;
-      if (k === "ok" && e.repeat && GAME !== "invaders") return;
       window.dispatchEvent(ev);
       return;
     }
     if (k === "blue" || k === "green" || k === "play") {
-      eat();
-      if (k === "green" && GAME === "mines" && btn("bNew")) btn("bNew").click();
+      if (!rep && k === "green" && GAME === "mines" && btn("bNew")) btn("bNew").click();
       return;
     }
     if (k === "ok") {
-      if (typing) {
-        if (ed.tagName === "TEXTAREA") return;
-        ed.readOnly = true;
-        return;
-      }
-      eat();
-      if (e.repeat) return;
+      if (rep) return;
       if (grab) {
         dropPiece();
         return;
@@ -608,8 +626,8 @@
       press();
       return;
     }
-    eat();
-    if (typing) ed.readOnly = true;
+    const ed = editing();
+    if (ed) ed.readOnly = true;
     if (grab) {
       const n = pzN();
       slot = [Math.max(0, Math.min(n - 1, slot[0] + (k === "down") - (k === "up"))), Math.max(0, Math.min(n - 1, slot[1] + (k === "right") - (k === "left")))];
@@ -622,34 +640,195 @@
     }
     if (TV.onMove && TV.onMove(k)) return;
     move(k);
-  }, true);
-  addEventListener("keyup", (e) => {
-    if (e.tv) return;
-    const k = CODE[e.keyCode];
-    if (!k) return;
+  }
+  function up(k) {
     if (okCell && k === "ok") {
       const c = okCell;
       okCell = null;
       if (c.isConnected) point(c, "pointerup");
-      e.stopImmediatePropagation();
       return;
     }
-    if (MODE !== "canvas" || $(".tvmenu")) return;
+    if (MODE === "canvas" && !$(".tvmenu")) {
+      const key = OKSP(k);
+      if (key) fire("keyup", key);
+    }
+  }
+  const PLACE = { KeyW: "up", KeyA: "left", KeyS: "down", KeyD: "right", Space: "ok", NumpadEnter: "ok", KeyM: "red", KeyN: "yellow", KeyP: "blue" };
+  const WORD = { GoBack: "back", BrowserBack: "back", XF86Back: "back", Select: "ok", Accept: "ok", MediaPlayPause: "play", MediaPlay: "play", ColorF0Red: "red", ColorF1Green: "green", ColorF2Yellow: "yellow", ColorF3Blue: "blue" };
+  const keyOf = (e) => CODE[e.keyCode] || WORD[e.key] || (e.ctrlKey || e.altKey || e.metaKey ? "" : PLACE[e.code]);
+  addEventListener("keydown", (e) => {
+    if (e.tv) return;
+    const k = keyOf(e);
+    if (!k) return;
+    const ed = editing();
+    const eat = () => {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+    };
+    if (ed) {
+      const plain = PLACE[e.code] && e.code !== "NumpadEnter";
+      if (plain || e.keyCode === 8 || k === "left" || k === "right" || k === "ok" && (ed.tagName === "TEXTAREA" || e.isComposing)) return;
+      if (k === "ok") {
+        ed.readOnly = true;
+        return;
+      }
+    }
+    input();
+    if (k === "ok" && MODE === "dom" && cur && /^(INPUT|TEXTAREA)$/.test(cur.tagName) && cur.type !== "range" && !e.repeat) {
+      eat();
+      press();
+      return;
+    }
+    eat();
+    down(k, e.repeat);
+  }, true);
+  addEventListener("keyup", (e) => {
+    if (e.tv || editing()) return;
+    const k = keyOf(e);
+    if (!k) return;
     e.stopImmediatePropagation();
-    const key = k === "ok" && (GAME === "invaders" || GAME === "sandline") ? " " : NAME[k];
-    if (key) fire("keyup", key);
+    up(k);
+  }, true);
+  try {
+    const t = window.tizen && tizen.tvinputdevice;
+    if (t) for (const n of ["ColorF0Red", "ColorF1Green", "ColorF2Yellow", "ColorF3Blue", "MediaPlayPause", "MediaPlay"]) try {
+      t.registerKey(n);
+    } catch (e) {
+    }
+  } catch (e) {
+  }
+  let leave = "";
+  const guarded = () => !!(history.state && history.state.tvg);
+  function guard() {
+    if (GAME !== "portal" && !guarded() && !leave) try {
+      history.pushState({ tvg: 1 }, "");
+    } catch (e) {
+    }
+  }
+  function go(u) {
+    if (leave) return;
+    leave = u;
+    if (!guarded()) {
+      location.replace(u);
+      return;
+    }
+    setTimeout(() => location.replace(u), 600);
+    history.back();
+  }
+  addEventListener("popstate", () => {
+    if (leave) {
+      location.replace(leave);
+      return;
+    }
+    if (guarded()) return;
+    if (Date.now() - backAt > 700) back();
+    if (!leave) guard();
+  });
+  const PADB = { 0: "ok", 1: "back", 2: "yellow", 3: "flag", 8: "red", 9: "blue", 12: "up", 13: "down", 14: "left", 15: "right" }, held = {};
+  let padOn = false;
+  function padKeys(p) {
+    const s = /* @__PURE__ */ new Set(), a = p.axes;
+    p.buttons.forEach((b, i) => {
+      if ((b.pressed || b.value > 0.5) && PADB[i]) s.add(PADB[i]);
+    });
+    const x = a[0] || 0, y = a[1] || 0;
+    if (Math.max(Math.abs(x), Math.abs(y)) > 0.55) s.add(Math.abs(x) > Math.abs(y) ? x < 0 ? "left" : "right" : y < 0 ? "up" : "down");
+    if (p.mapping !== "standard" && a.length > 9 && Math.abs(a[9]) <= 1.01 && a[9] !== 0) {
+      const h = Math.round((a[9] + 1) * 3.5);
+      if (h <= 1 || h === 7) s.add("up");
+      else if (h >= 3 && h <= 5) s.add("down");
+      else s.add(h === 2 ? "right" : "left");
+    }
+    return s;
+  }
+  function pads() {
+    const now = Date.now(), want = /* @__PURE__ */ new Set();
+    let any = false;
+    for (const p of navigator.getGamepads() || []) if (p && p.connected !== false) {
+      any = true;
+      padKeys(p).forEach((k) => want.add(k));
+    }
+    for (const k in held) if (!want.has(k)) {
+      delete held[k];
+      if (k !== "flag") up(k);
+    }
+    want.forEach((k) => {
+      if (!held[k]) {
+        held[k] = now + 380;
+        input();
+        if (k === "flag") flag();
+        else down(k, false);
+      } else if (now > held[k] && /^(up|down|left|right|ok)$/.test(k)) {
+        held[k] = now + 110;
+        down(k, true);
+      }
+    });
+    padOn = any;
+    if (any) requestAnimationFrame(pads);
+  }
+  const flag = () => {
+    const c = cur;
+    if (GAME === "mines" && c && c.classList.contains("c")) {
+      point(c, "pointerdown");
+      setTimeout(() => point(c, "pointerup"), 520);
+    } else down("green", false);
+  };
+  if (navigator.getGamepads) {
+    const go1 = () => {
+      if (!padOn) {
+        padOn = true;
+        hint();
+        requestAnimationFrame(pads);
+      }
+    };
+    addEventListener("gamepadconnected", go1);
+    setInterval(() => {
+      if (!padOn && [...navigator.getGamepads() || []].some(Boolean)) go1();
+    }, 1500);
+  }
+  const STEER = /^(snake|scarab|frog|sandline)$/.test(GAME);
+  let mx = null;
+  addEventListener("mousemove", (e) => {
+    const m = e.screenX + "," + e.screenY, old = mx;
+    mx = m;
+    if (old === null || old === m) return;
+    root.classList.remove("keys");
+    root.classList.add("mouse");
+  }, true);
+  addEventListener("mousedown", (e) => {
+    guard();
+    const t = e.target;
+    if (t && /^(INPUT|TEXTAREA)$/.test(t.tagName)) t.readOnly = false;
+  }, true);
+  if (STEER) addEventListener("pointerdown", (e) => {
+    if (e.pointerType !== "mouse" || e.target.id !== "scr" || !playing()) return;
+    e.stopImmediatePropagation();
+    const r = e.target.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
+    tap(Math.abs(x) > Math.abs(y) ? x < 0 ? "ArrowLeft" : "ArrowRight" : y < 0 ? "ArrowUp" : "ArrowDown");
   }, true);
   addEventListener("mouseover", (e) => {
     if (MODE === "canvas" && !$(".tvmenu")) return;
     const t = e.target.closest && e.target.closest(SEL);
-    if (t && t !== cur && !grab && layer().contains(t) && shown(t) && !/^(INPUT|TEXTAREA)$/.test(t.tagName) && Math.abs(e.movementX) + Math.abs(e.movementY) > 0) mark(t);
+    if (t && t !== cur && !grab && layer().contains(t) && shown(t) && !/^(INPUT|TEXTAREA)$/.test(t.tagName) && root.classList.contains("mouse")) mark(t);
   }, true);
+  TV.go = go;
   TV.first = first;
   TV.mark = mark;
   TV.items = items;
   TV.layer = layer;
   doc.addEventListener("DOMContentLoaded", () => {
     hint();
+    if (GAME && GAME !== "portal" && (MODE === "canvas" || GAME === "mines")) {
+      const b = doc.createElement("button");
+      b.className = "tvm";
+      b.tabIndex = -2;
+      b.textContent = MODE === "canvas" ? "☰ القائمة" : "كل الألعاب";
+      b.onclick = () => {
+        b.blur();
+        back();
+      };
+      doc.body.append(b);
+    }
     if (MODE === "canvas") return;
     let q = 0, lay = null;
     const check = () => {
@@ -657,10 +836,10 @@
       if (grab && !grab.isConnected) letGo();
       const l = layer();
       if (l !== lay || !cur || !cur.isConnected || !shown(cur) || cur.disabled) {
-        const back = l === doc.body && lay !== doc.body;
+        const back2 = l === doc.body && lay !== doc.body;
         lay = l;
         if (!cur || !cur.isConnected || !l.contains(cur) || !shown(cur) || cur.disabled || l !== doc.body) {
-          if (!(back && cur && cur.isConnected && shown(cur) && !cur.disabled)) first();
+          if (!(back2 && cur && cur.isConnected && shown(cur) && !cur.disabled)) first();
         }
       } else if (doc.activeElement === doc.body) try {
         cur.focus({ preventScroll: true });

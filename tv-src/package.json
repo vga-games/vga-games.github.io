@@ -2,6 +2,15 @@
   "name": "mishkat-tv",
   "private": true,
   "type": "module",
-  "scripts": {"build": "node build.mjs"},
-  "devDependencies": {"esbuild": "^0.25.0", "postcss": "^8.4.0", "postcss-value-parser": "^4.2.0"}
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0",
+    "postcss": "^8.4.0",
+    "postcss-value-parser": "^4.2.0"
+  },
+  "dependencies": {
+    "qrcode-generator": "^1.5.2"
+  }
 }
