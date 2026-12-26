@@ -1,0 +1,30 @@
+/* وادي on a TV: the whole screen, seen from the sofa */
+.app{min-height:100vh;padding:22px 38px}
+.win{width:100%;max-width:1200px}
+.board{min-height:480px}
+.grid{width:626px}
+.chess{--bw:470px}
+.catalog,.credits{max-height:440px}
+.catalog{grid-template-columns:repeat(8,1fr)}
+.tb.tvf,.btn.tvf{z-index:9}
+.tb.tvf::after{content:attr(data-tip);position:absolute;top:50%;inset-inline-end:calc(100% + 14px);transform:translateY(-50%);white-space:nowrap;background:#0b1d3f;color:#fff;font:700 16px/1.5 Almarai,sans-serif;padding:4px 14px;border-radius:8px;text-shadow:none}
+.catalog button.tvf{background:#fff3cf}
+.cni.tvf,.big.tvf,.tile.tvf{box-shadow:none!important}
+.cni.tvf{position:absolute;filter:drop-shadow(0 0 4px #ff8a00) drop-shadow(0 0 6px #ff8a00)}
+.big.tvf .art,.tile.tvf .mini{box-shadow:0 0 0 3px #fff,0 0 0 8px #ff8a00,0 0 0 10px #0b1d3f!important}
+.hole.tvf{border-radius:16px}
+.tile .mini{max-width:270px}
+.toast{bottom:20px}
+.splash{padding:16px 10px;gap:12px}
+.splash .glogo,.splash .bar{display:none}
+.splash #msg{font-size:26px;padding:8px 60px}
+.mkbrand{pointer-events:none}
+/* a chess square keeps its piece on top, and shows the ring on its inside */
+.chess{--bw:432px}
+.cb .sq.tvf{z-index:auto;box-shadow:inset 0 0 0 4px #ff8a00,inset 0 0 0 7px #fff!important}
+.seg{overflow:visible}
+.seg button.tvf{border-radius:6px}
+/* the stars of the result card (the chess night sky has the same class name) */
+.result .stars,.chwin .cup .stars{position:static;opacity:1;background:none}
+.ct .field{width:640px;max-width:100%;margin:0 auto;padding:0}
+.ct{min-height:0}

@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>بوابة الترفيه</title>
+<style>
+html,body{height:100%;margin:0;background:#0b1d3f;color:#fff;font:36px/1.7 sans-serif}
+#m{position:fixed;top:50%;left:0;right:0;transform:translateY(-50%);text-align:center;display:none}
+b{display:inline-block;margin-top:24px;background:#f0cf85;color:#0b1d3f;border-radius:16px;padding:8px 48px}
+</style>
+</head>
+<body>
+<div id="m">مفيش اتصال بالإنترنت.<br>وصّل الشاشة بالإنترنت وحاول تاني.<br><b id="r">اضغط OK للمحاولة تاني</b></div>
+<script>
+// the games live on the site, so every update there reaches the TV without installing again
+var URL_='https://vga-games.github.io/tv/',busy=false;
+function go(){if(busy)return;busy=true;document.getElementById('m').style.display='none';
+  var x=new XMLHttpRequest();x.open('GET',URL_+'?t='+Date.now());x.timeout=12000;
+  x.onload=function(){if(x.status===200)location.replace(URL_);else fail();};x.onerror=x.ontimeout=fail;x.send();}
+function fail(){busy=false;document.getElementById('m').style.display='block';}
+document.getElementById('r').onclick=go;
+addEventListener('keydown',function(e){if(e.keyCode===13)go();else if(e.keyCode===461){var s=window.webOSSystem||window.PalmSystem;if(s&&s.platformBack)s.platformBack();else window.close();}});
+go();
+</script>
+</body>
+</html>
