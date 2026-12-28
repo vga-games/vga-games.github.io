@@ -95,7 +95,7 @@ for(const g of ['sandline','wallbreaker','scarab','snake','invaders','frog','min
   let s=PATCH[g](rd(path.join(ROOT,g+'.html')));const title=/<title>(.*?)<\/title>/.exec(s)[1];
   const styles=[...s.matchAll(/<link rel="stylesheet" href="(shared\/[^"]+)">|<style>([\s\S]*?)<\/style>/g)].map(m=>m[1]?rd(path.join(ROOT,m[1])):m[2]).join('\n');
   const body=/(<div class="wrap"[\s\S]*?)<script/.exec(s)[1].replace(/\s*<a class="home"[^\n]*\n/,'\n');
-  const scripts=[...s.matchAll(/<script(?: src="([^"]+)")?>([\s\S]*?)<\/script>/g)].filter(m=>!m[2].includes('serviceWorker')).map(m=>m[1]?rd(path.join(ROOT,m[1])):m[2]).map(x=>x.replace(/(['"`])scenes\//g,'$1../scenes/')).join(';\n');
+  const scripts=[...s.matchAll(/<script(?: src="([^"]+)")?>([\s\S]*?)<\/script>/g)].filter(m=>!m[2].includes('serviceWorker')&&m[1]!=='shared/account.js') /* the TV has no keyboard for Google's page: its sign-in is pair.js */.map(m=>m[1]?rd(path.join(ROOT,m[1])):m[2]).map(x=>x.replace(/(['"`])scenes\//g,'$1../scenes/')).join(';\n');
   const c=css(styles);
   wr(g+'.html',HEAD(title,g==='mines'?'dom':'canvas').replace('data-tv',`data-game="${g}" data-tv`)+`<link rel="icon" href="../icons/${g}-192.png">\n${FONTS}\n<style>\n${c.text}\n</style>\n<link rel="stylesheet" href="tv.css?v=${ver}">\n<script>window.TV_RATIOS=${JSON.stringify(c.ratios)}</script>\n<script src="tv.js?v=${ver}"></script>\n</head>\n<body>\n${body}\n<script>\n${js(scripts)}</script>\n</body>\n</html>\n`);
 }
